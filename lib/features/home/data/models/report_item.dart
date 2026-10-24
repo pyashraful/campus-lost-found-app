@@ -7,6 +7,7 @@ class ReportItem {
   final String categoryName;
   final String? description;
   final String locationName;
+  final String? locationDetail;
   final DateTime eventDate;
   final ItemReportStatus status;
   final String? imageUrl;
@@ -16,6 +17,12 @@ class ReportItem {
   final bool alertSentToOwner;
   final bool hasReward;
   final String? reporterName;
+  final String? reporterRole;
+  final String? reporterDepartment;
+  final String? reporterAvatar;
+  final Map<String, String>? attributes;
+  final bool isClaimed;
+  final bool isBookmarked;
 
   const ReportItem({
     required this.id,
@@ -24,6 +31,7 @@ class ReportItem {
     required this.categoryName,
     this.description,
     required this.locationName,
+    this.locationDetail,
     required this.eventDate,
     required this.status,
     this.imageUrl,
@@ -33,7 +41,63 @@ class ReportItem {
     this.alertSentToOwner = false,
     this.hasReward = false,
     this.reporterName,
+    this.reporterRole,
+    this.reporterDepartment,
+    this.reporterAvatar,
+    this.attributes,
+    this.isClaimed = false,
+    this.isBookmarked = false,
   });
+
+  ReportItem copyWith({
+    String? id,
+    ItemReportType? type,
+    String? title,
+    String? categoryName,
+    String? description,
+    String? locationName,
+    String? locationDetail,
+    DateTime? eventDate,
+    ItemReportStatus? status,
+    String? imageUrl,
+    String? custodyLocation,
+    String? custodyNote,
+    bool? isVerifiedOwner,
+    bool? alertSentToOwner,
+    bool? hasReward,
+    String? reporterName,
+    String? reporterRole,
+    String? reporterDepartment,
+    String? reporterAvatar,
+    Map<String, String>? attributes,
+    bool? isClaimed,
+    bool? isBookmarked,
+  }) {
+    return ReportItem(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      title: title ?? this.title,
+      categoryName: categoryName ?? this.categoryName,
+      description: description ?? this.description,
+      locationName: locationName ?? this.locationName,
+      locationDetail: locationDetail ?? this.locationDetail,
+      eventDate: eventDate ?? this.eventDate,
+      status: status ?? this.status,
+      imageUrl: imageUrl ?? this.imageUrl,
+      custodyLocation: custodyLocation ?? this.custodyLocation,
+      custodyNote: custodyNote ?? this.custodyNote,
+      isVerifiedOwner: isVerifiedOwner ?? this.isVerifiedOwner,
+      alertSentToOwner: alertSentToOwner ?? this.alertSentToOwner,
+      hasReward: hasReward ?? this.hasReward,
+      reporterName: reporterName ?? this.reporterName,
+      reporterRole: reporterRole ?? this.reporterRole,
+      reporterDepartment: reporterDepartment ?? this.reporterDepartment,
+      reporterAvatar: reporterAvatar ?? this.reporterAvatar,
+      attributes: attributes ?? this.attributes,
+      isClaimed: isClaimed ?? this.isClaimed,
+      isBookmarked: isBookmarked ?? this.isBookmarked,
+    );
+  }
 
   factory ReportItem.fromJson(Map<String, dynamic> json) {
     return ReportItem(
@@ -45,6 +109,7 @@ class ReportItem {
       categoryName: json['category'] as String? ?? 'General',
       description: json['description'] as String?,
       locationName: json['location'] as String? ?? 'Campus',
+      locationDetail: json['location_detail'] as String?,
       eventDate: json['event_date'] != null
           ? DateTime.tryParse(json['event_date'].toString()) ?? DateTime.now()
           : DateTime.now(),
@@ -56,6 +121,14 @@ class ReportItem {
       alertSentToOwner: json['alert_sent_to_owner'] as bool? ?? false,
       hasReward: json['has_reward'] as bool? ?? false,
       reporterName: json['reporter_name'] as String?,
+      reporterRole: json['reporter_role'] as String?,
+      reporterDepartment: json['reporter_department'] as String?,
+      reporterAvatar: json['reporter_avatar'] as String?,
+      attributes: (json['attributes'] as Map<String, dynamic>?)?.map(
+        (key, value) => MapEntry(key, value.toString()),
+      ),
+      isClaimed: json['is_claimed'] as bool? ?? false,
+      isBookmarked: json['is_bookmarked'] as bool? ?? false,
     );
   }
 
@@ -80,6 +153,7 @@ class ReportItem {
       'category': categoryName,
       'description': description,
       'location': locationName,
+      'location_detail': locationDetail,
       'event_date': eventDate.toIso8601String(),
       'status': status.name.toUpperCase(),
       'image_url': imageUrl,
@@ -89,6 +163,12 @@ class ReportItem {
       'alert_sent_to_owner': alertSentToOwner,
       'has_reward': hasReward,
       'reporter_name': reporterName,
+      'reporter_role': reporterRole,
+      'reporter_department': reporterDepartment,
+      'reporter_avatar': reporterAvatar,
+      'attributes': attributes,
+      'is_claimed': isClaimed,
+      'is_bookmarked': isBookmarked,
     };
   }
 }

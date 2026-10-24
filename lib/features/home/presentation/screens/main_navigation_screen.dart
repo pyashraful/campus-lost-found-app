@@ -7,11 +7,11 @@ import '../widgets/home_top_bar.dart';
 import 'home_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  final HomeController homeController;
+  final HomeController? homeController;
 
   const MainNavigationScreen({
     super.key,
-    required this.homeController,
+    this.homeController,
   });
 
   @override

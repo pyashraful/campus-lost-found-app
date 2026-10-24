@@ -12,4 +12,14 @@ abstract class HomeRepository {
   Future<List<ItemCategory>> getCategories();
 
   Future<Map<String, int>> getReportCounts();
+
+  Future<ReportItem?> getItemById(String id);
+
+  Future<bool> submitClaim({
+    required String itemId,
+    required String proofDescription,
+    String? contactInfo,
+  });
+
+  Future<bool> toggleBookmark(String itemId);
 }

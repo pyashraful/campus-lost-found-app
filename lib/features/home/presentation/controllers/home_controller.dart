@@ -91,4 +91,12 @@ class HomeController extends ChangeNotifier {
     _counts = await repository.getReportCounts();
     notifyListeners();
   }
+
+  void updateItem(ReportItem updatedItem) {
+    final index = _items.indexWhere((element) => element.id == updatedItem.id);
+    if (index != -1) {
+      _items[index] = updatedItem;
+      notifyListeners();
+    }
+  }
 }
