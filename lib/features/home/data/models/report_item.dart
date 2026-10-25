@@ -1,4 +1,5 @@
 import '../../../../core/widgets/status_pill.dart';
+export '../../../../core/widgets/status_pill.dart' show ItemReportType, ItemReportStatus;
 
 class ReportItem {
   final String id;

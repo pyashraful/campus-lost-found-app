@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../home/data/models/report_item.dart';
-import '../../home/data/repositories/home_repository.dart';
+import '../../../home/data/models/report_item.dart';
+import '../../../home/data/repositories/home_repository.dart';
 
 class ItemDetailsController extends ChangeNotifier {
   final HomeRepository repository;

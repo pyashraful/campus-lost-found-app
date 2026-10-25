@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../data/models/item_category.dart';
 import '../../data/models/report_item.dart';
 import '../../data/repositories/home_repository.dart';
-import '../../../../core/widgets/status_pill.dart';
 
 class HomeController extends ChangeNotifier {
   final HomeRepository repository;

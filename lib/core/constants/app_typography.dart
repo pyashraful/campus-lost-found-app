@@ -14,6 +14,14 @@ class AppTypography {
         color: AppColors.textPrimary,
       );
 
+  static TextStyle get displaySmall => GoogleFonts.plusJakartaSans(
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        height: 30 / 22,
+        letterSpacing: -0.3,
+        color: AppColors.textPrimary,
+      );
+
   static TextStyle get headlineLarge => GoogleFonts.plusJakartaSans(
         fontSize: 24,
         fontWeight: FontWeight.w700,
@@ -26,6 +34,13 @@ class AppTypography {
         fontSize: 20,
         fontWeight: FontWeight.w600,
         height: 28 / 20,
+        color: AppColors.textPrimary,
+      );
+
+  static TextStyle get headlineSmall => GoogleFonts.plusJakartaSans(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        height: 24 / 18,
         color: AppColors.textPrimary,
       );
 

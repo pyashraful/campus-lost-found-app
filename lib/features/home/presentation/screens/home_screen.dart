@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/widgets/civic_banner.dart';
+import '../../../item_details/presentation/screens/item_details_screen.dart';
+import '../../data/models/report_item.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/category_chip_selector.dart';
 import '../widgets/filter_bottom_sheet.dart';
@@ -11,18 +14,20 @@ import '../widgets/search_filter_bar.dart';
 import '../widgets/segmented_type_filter.dart';
 
 class HomeScreen extends StatelessWidget {
-  final HomeController controller;
+  final HomeController? controller;
 
   const HomeScreen({
     super.key,
-    required this.controller,
+    this.controller,
   });
 
   @override
   Widget build(BuildContext context) {
+    final activeController = controller ?? context.watch<HomeController>();
     return ListenableBuilder(
-      listenable: controller,
+      listenable: activeController,
       builder: (context, child) {
+        final controller = activeController;
         return RefreshIndicator(
           onRefresh: controller.refresh,
           color: AppColors.primary,
@@ -126,7 +131,7 @@ class HomeScreen extends StatelessWidget {
               else if (controller.items.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: _buildEmptyState(context),
+                  child: _buildEmptyState(context, controller),
                 )
               else
                 SliverPadding(
@@ -179,7 +184,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context) {
+  Widget _buildEmptyState(BuildContext context, HomeController controller) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -229,107 +234,15 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  void _showItemDetails(BuildContext context, dynamic item) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surfaceCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
+  void _showItemDetails(BuildContext context, ReportItem item) async {
+    final updated = await Navigator.of(context).push<ReportItem>(
+      MaterialPageRoute(
+        builder: (_) => ItemDetailsScreen(item: item),
       ),
-      builder: (context) {
-        return DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.7,
-          maxChildSize: 0.9,
-          builder: (context, scrollController) {
-            return SingleChildScrollView(
-              controller: scrollController,
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      margin: const EdgeInsets.only(bottom: 16),
-                      decoration: BoxDecoration(
-                        color: AppColors.outline,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    item.title,
-                    style: AppTypography.headlineMedium.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${item.categoryName} • ${item.locationName}',
-                    style: AppTypography.bodyMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  if (item.description != null) ...[
-                    Text(
-                      'Description',
-                      style: AppTypography.labelLarge.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.description!,
-                      style: AppTypography.bodyMedium,
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (item.custodyLocation != null) ...[
-                    Text(
-                      'Custody Information',
-                      style: AppTypography.labelLarge.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.storefront_outlined, color: AppColors.foundAccent),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              item.custodyLocation!,
-                              style: AppTypography.bodyMedium,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: const StadiumBorder(),
-                      ),
-                      child: const Text('Close', style: TextStyle(color: Colors.white)),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
     );
+    if (updated != null && context.mounted) {
+      final activeController = controller ?? context.read<HomeController>();
+      activeController.updateItem(updated);
+    }
   }
 }
