@@ -226,4 +226,11 @@ class MockHomeRepository implements HomeRepository {
     }
     return false;
   }
+
+  @override
+  Future<ReportItem> createReport(ReportItem item) async {
+    await Future.delayed(const Duration(milliseconds: 350));
+    _items.insert(0, item);
+    return item;
+  }
 }

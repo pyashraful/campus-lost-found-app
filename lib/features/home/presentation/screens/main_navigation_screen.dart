@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/widgets/status_pill.dart';
+import '../../../create_report/presentation/screens/create_report_screen.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/home_top_bar.dart';
 import 'home_screen.dart';
@@ -235,8 +237,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
                   onTap: () {
                     Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Starting "Report Lost Item" flow...')),
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const CreateReportScreen(
+                          initialType: ItemReportType.lost,
+                        ),
+                      ),
                     );
                   },
                 ),
@@ -261,8 +268,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
                   onTap: () {
                     Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Starting "Report Found Item" flow...')),
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const CreateReportScreen(
+                          initialType: ItemReportType.found,
+                        ),
+                      ),
                     );
                   },
                 ),

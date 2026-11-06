@@ -98,4 +98,12 @@ class HomeController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  void addReport(ReportItem newItem) {
+    _items.insert(0, newItem);
+    final countKey = newItem.type == ItemReportType.lost ? 'lost' : 'found';
+    _counts[countKey] = (_counts[countKey] ?? 0) + 1;
+    _counts['all'] = (_counts['all'] ?? 0) + 1;
+    notifyListeners();
+  }
 }

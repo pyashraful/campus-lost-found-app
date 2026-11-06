@@ -21,4 +21,6 @@ abstract class HomeRepository {
   });
 
   Future<bool> toggleBookmark(String itemId);
+
+  Future<ReportItem> createReport(ReportItem item);
 }
