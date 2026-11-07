@@ -8,12 +8,12 @@ import '../../../../core/utils/formatters.dart';
 import '../../../home/data/models/report_item.dart';
 import '../../../home/data/repositories/home_repository.dart';
 import '../controllers/item_details_controller.dart';
-import '../widgets/claim_ownership_sheet.dart';
 import '../widgets/item_custody_card.dart';
 import '../widgets/item_description_card.dart';
 import '../widgets/item_hero_preview.dart';
 import '../widgets/item_location_card.dart';
 import '../widgets/item_privacy_card.dart';
+import 'claim_verification_screen.dart';
 
 class ItemDetailsScreen extends StatelessWidget {
   final ReportItem item;
@@ -255,7 +255,15 @@ class _ItemDetailsView extends StatelessWidget {
                           )
                         : ElevatedButton.icon(
                             onPressed: () {
-                              ClaimOwnershipSheet.show(context, controller);
+                              Navigator.push<bool>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ClaimVerificationScreen(
+                                    item: item,
+                                    controller: controller,
+                                  ),
+                                ),
+                              );
                             },
                             icon: const Icon(Icons.lock_open_rounded, size: 20),
                             label: Text(
