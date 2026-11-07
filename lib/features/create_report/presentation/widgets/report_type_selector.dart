@@ -178,3 +178,4 @@ class _TypeCard extends StatelessWidget {
     );
   }
 }
+
