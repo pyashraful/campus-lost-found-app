@@ -77,7 +77,7 @@ class ReportCategoryPicker extends StatelessWidget {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: kCampusCategories.length,
-                  separatorBuilder: (_, __) => const Divider(
+                  separatorBuilder: (_, _) => const Divider(
                     height: 1,
                     color: AppColors.outlineVariant,
                   ),

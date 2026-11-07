@@ -77,7 +77,7 @@ class ReportLocationPicker extends StatelessWidget {
                       child: ListView.separated(
                         controller: scrollController,
                         itemCount: kCampusLocations.length,
-                        separatorBuilder: (_, __) => const Divider(
+                        separatorBuilder: (_, _) => const Divider(
                           height: 1,
                           color: AppColors.outlineVariant,
                         ),

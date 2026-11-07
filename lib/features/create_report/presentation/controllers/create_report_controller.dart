@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../core/widgets/status_pill.dart';
-import '../../home/data/models/report_item.dart';
-import '../../home/data/repositories/home_repository.dart';
+import '../../../home/data/models/report_item.dart';
+import '../../../home/data/repositories/home_repository.dart';
 
 class CreateReportController extends ChangeNotifier {
   final HomeRepository repository;
@@ -41,7 +40,7 @@ class CreateReportController extends ChangeNotifier {
   String _custodyStatus = 'self'; // 'self' or 'security'
   String get custodyStatus => _custodyStatus;
 
-  List<String> _photos = [
+  final List<String> _photos = [
     'https://lh3.googleusercontent.com/aida-public/AB6AXuAuBaEOPGrznlCEzbQjbj9m_UzqltBizk8nAciPRnB5i-ZJrhy-zE2_CxgC4F2MBGx-BJqR9Yo5xL_X6pni1Xoo9mV1iq6rmOS4q8tdpPqxHMKdqToW8qokyfiVsgY0-AvvMKKtZY-pFgPJwJP98iLEV3t-IsGY8HOzJblpJYWO9bd17FqsgEbf22Li74wSCIZnrf-XW_eKmdtsG8d6s3G5GoieZJkXR4HfxL5vb03dwIk1caYN0vKW',
   ];
   List<String> get photos => List.unmodifiable(_photos);
