@@ -14,6 +14,9 @@ class CreateReportController extends ChangeNotifier {
     _descriptionController = TextEditingController(
       text: 'Found on desk in back row with small scuff mark on passive radiator.',
     );
+    _serialHintController = TextEditingController(text: 'SN ends with -8842');
+    _rewardController = TextEditingController(text: '20');
+    _reporterContactController = TextEditingController(text: 'ashraful@university.edu');
   }
 
   late final TextEditingController _titleController;
@@ -24,6 +27,15 @@ class CreateReportController extends ChangeNotifier {
 
   late final TextEditingController _descriptionController;
   TextEditingController get descriptionController => _descriptionController;
+
+  late final TextEditingController _serialHintController;
+  TextEditingController get serialHintController => _serialHintController;
+
+  late final TextEditingController _rewardController;
+  TextEditingController get rewardController => _rewardController;
+
+  late final TextEditingController _reporterContactController;
+  TextEditingController get reporterContactController => _reporterContactController;
 
   ItemReportType _reportType;
   ItemReportType get reportType => _reportType;
@@ -39,6 +51,9 @@ class CreateReportController extends ChangeNotifier {
 
   String _custodyStatus = 'self'; // 'self' or 'security'
   String get custodyStatus => _custodyStatus;
+
+  bool _hasReward = false;
+  bool get hasReward => _hasReward;
 
   final List<String> _photos = [
     'https://lh3.googleusercontent.com/aida-public/AB6AXuAuBaEOPGrznlCEzbQjbj9m_UzqltBizk8nAciPRnB5i-ZJrhy-zE2_CxgC4F2MBGx-BJqR9Yo5xL_X6pni1Xoo9mV1iq6rmOS4q8tdpPqxHMKdqToW8qokyfiVsgY0-AvvMKKtZY-pFgPJwJP98iLEV3t-IsGY8HOzJblpJYWO9bd17FqsgEbf22Li74wSCIZnrf-XW_eKmdtsG8d6s3G5GoieZJkXR4HfxL5vb03dwIk1caYN0vKW',
@@ -74,6 +89,11 @@ class CreateReportController extends ChangeNotifier {
 
   void setCustodyStatus(String status) {
     _custodyStatus = status;
+    notifyListeners();
+  }
+
+  void setHasReward(bool value) {
+    _hasReward = value;
     notifyListeners();
   }
 
@@ -113,16 +133,29 @@ class CreateReportController extends ChangeNotifier {
             : null,
         eventDate: _eventDate,
         status: ItemReportStatus.open,
+        hasReward: _hasReward,
         imageUrl: _photos.isNotEmpty ? _photos.first : null,
-        custodyLocation: _custodyStatus == 'security'
-            ? 'Campus Security / Information Desk'
-            : 'Held with Finder',
-        custodyNote: _custodyStatus == 'security'
-            ? 'Surrendered to official desk (Library / Union)'
-            : 'Kept safely for verified campus handover',
+        custodyLocation: _reportType == ItemReportType.found
+            ? (_custodyStatus == 'security'
+                ? 'Campus Security / Information Desk'
+                : 'Held with Finder')
+            : null,
+        custodyNote: _reportType == ItemReportType.found
+            ? (_custodyStatus == 'security'
+                ? 'Surrendered to official desk (Library / Union)'
+                : 'Kept safely for verified campus handover')
+            : null,
         reporterName: 'Ashraful M.',
         reporterRole: 'Student',
         reporterDepartment: 'Computer Science · Class of 2025',
+        attributes: {
+          if (_serialHintController.text.trim().isNotEmpty)
+            'Private Hint': _serialHintController.text.trim(),
+          if (_reporterContactController.text.trim().isNotEmpty)
+            'Contact': _reporterContactController.text.trim(),
+          if (_hasReward && _rewardController.text.trim().isNotEmpty)
+            'Reward': '\$${_rewardController.text.trim()}',
+        },
       );
 
       final created = await repository.createReport(newItem);
@@ -138,7 +171,9 @@ class CreateReportController extends ChangeNotifier {
     _titleController.dispose();
     _detailLocationController.dispose();
     _descriptionController.dispose();
+    _serialHintController.dispose();
+    _rewardController.dispose();
+    _reporterContactController.dispose();
     super.dispose();
   }
 }
-
