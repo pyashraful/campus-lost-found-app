@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -16,10 +17,7 @@ import '../widgets/segmented_type_filter.dart';
 class HomeScreen extends StatelessWidget {
   final HomeController? controller;
 
-  const HomeScreen({
-    super.key,
-    this.controller,
-  });
+  const HomeScreen({super.key, this.controller});
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +56,9 @@ class HomeScreen extends StatelessWidget {
                             onApply: () {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Filters applied successfully.'),
+                                  content: Text(
+                                    'Filters applied successfully.',
+                                  ),
                                   duration: Duration(seconds: 1),
                                 ),
                               );
@@ -147,10 +147,7 @@ class HomeScreen extends StatelessWidget {
                         // Insert Civic Reassurance Banner after the 3rd card for civic trust
                         if (index == 3) {
                           return const Column(
-                            children: [
-                              CivicBanner(),
-                              SizedBox(height: 12),
-                            ],
+                            children: [CivicBanner(), SizedBox(height: 12)],
                           );
                         }
 
@@ -207,7 +204,9 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'No items found',
-              style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w700),
+              style: AppTypography.titleLarge.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
@@ -226,7 +225,10 @@ class HomeScreen extends StatelessWidget {
                 backgroundColor: AppColors.primary,
                 shape: const StadiumBorder(),
               ),
-              child: const Text('Reset All Filters', style: TextStyle(color: Colors.white)),
+              child: const Text(
+                'Reset All Filters',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -236,9 +238,7 @@ class HomeScreen extends StatelessWidget {
 
   void _showItemDetails(BuildContext context, ReportItem item) async {
     final updated = await Navigator.of(context).push<ReportItem>(
-      MaterialPageRoute(
-        builder: (_) => ItemDetailsScreen(item: item),
-      ),
+      MaterialPageRoute(builder: (_) => ItemDetailsScreen(item: item)),
     );
     if (updated != null && context.mounted) {
       final activeController = controller ?? context.read<HomeController>();

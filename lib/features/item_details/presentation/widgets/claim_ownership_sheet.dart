@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -8,12 +9,17 @@ import '../controllers/item_details_controller.dart';
 class ClaimOwnershipSheet extends StatefulWidget {
   const ClaimOwnershipSheet({super.key});
 
-  static Future<void> show(BuildContext context, ItemDetailsController controller) {
+  static Future<void> show(
+    BuildContext context,
+    ItemDetailsController controller,
+  ) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surfaceCard,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.radiusTopSheet),
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppRadii.radiusTopSheet,
+      ),
       builder: (sheetContext) => ChangeNotifierProvider.value(
         value: controller,
         child: const ClaimOwnershipSheet(),
@@ -145,15 +151,22 @@ class _ClaimOwnershipSheetState extends State<ClaimOwnershipSheet> {
                           fillColor: AppColors.surfaceContainerLow,
                           border: OutlineInputBorder(
                             borderRadius: AppRadii.radiusMd,
-                            borderSide: const BorderSide(color: AppColors.outline),
+                            borderSide: const BorderSide(
+                              color: AppColors.outline,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusMd,
-                            borderSide: const BorderSide(color: AppColors.outline),
+                            borderSide: const BorderSide(
+                              color: AppColors.outline,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusMd,
-                            borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 2,
+                            ),
                           ),
                           contentPadding: const EdgeInsets.all(14),
                         ),
@@ -176,20 +189,31 @@ class _ClaimOwnershipSheetState extends State<ClaimOwnershipSheet> {
                           hintStyle: AppTypography.bodySmall.copyWith(
                             color: AppColors.textTertiary,
                           ),
-                          prefixIcon: const Icon(Icons.email_outlined, size: 20, color: AppColors.textSecondary),
+                          prefixIcon: const Icon(
+                            Icons.email_outlined,
+                            size: 20,
+                            color: AppColors.textSecondary,
+                          ),
                           filled: true,
                           fillColor: AppColors.surfaceContainerLow,
                           border: OutlineInputBorder(
                             borderRadius: AppRadii.radiusMd,
-                            borderSide: const BorderSide(color: AppColors.outline),
+                            borderSide: const BorderSide(
+                              color: AppColors.outline,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusMd,
-                            borderSide: const BorderSide(color: AppColors.outline),
+                            borderSide: const BorderSide(
+                              color: AppColors.outline,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusMd,
-                            borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 2,
+                            ),
                           ),
                           contentPadding: const EdgeInsets.all(14),
                         ),
@@ -204,11 +228,16 @@ class _ClaimOwnershipSheetState extends State<ClaimOwnershipSheet> {
                           onPressed: controller.isSubmittingClaim
                               ? null
                               : () async {
-                                  if (_formKey.currentState?.validate() ?? false) {
-                                    final success = await controller.submitClaim(
-                                      proofDescription: _proofController.text.trim(),
-                                      contactInfo: _contactController.text.trim(),
-                                    );
+                                  if (_formKey.currentState?.validate() ??
+                                      false) {
+                                    final success = await controller
+                                        .submitClaim(
+                                          proofDescription: _proofController
+                                              .text
+                                              .trim(),
+                                          contactInfo: _contactController.text
+                                              .trim(),
+                                        );
                                     if (success && mounted) {
                                       setState(() {
                                         _submittedSuccess = true;
@@ -305,7 +334,10 @@ class _ClaimOwnershipSheetState extends State<ClaimOwnershipSheet> {
                 foregroundColor: Colors.white,
                 shape: const StadiumBorder(),
               ),
-              child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w600)),
+              child: const Text(
+                'Done',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
           ),
         ],

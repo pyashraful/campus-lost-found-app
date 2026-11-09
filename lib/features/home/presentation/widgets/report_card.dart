@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -46,7 +47,8 @@ class ReportCard extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                       ),
-                      errorWidget: (context, url, error) => _buildImageFallback(),
+                      errorWidget: (context, url, error) =>
+                          _buildImageFallback(),
                     )
                   else
                     _buildImageFallback(),
@@ -63,7 +65,10 @@ class ReportCard extends StatelessWidget {
                     bottom: 10,
                     right: 10,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.65),
                         borderRadius: AppRadii.radiusMd,
@@ -160,7 +165,8 @@ class ReportCard extends StatelessWidget {
                   ),
 
                   // Custody / Note Banner (if present)
-                  if (item.custodyNote != null && item.custodyNote!.isNotEmpty) ...[
+                  if (item.custodyNote != null &&
+                      item.custodyNote!.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Container(
                       width: double.infinity,
@@ -221,9 +227,7 @@ class ReportCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Sub-indicator
-                      Expanded(
-                        child: _buildFooterIndicator(),
-                      ),
+                      Expanded(child: _buildFooterIndicator()),
                       // Action Button
                       _buildActionButton(context),
                     ],
@@ -349,9 +353,13 @@ class ReportCard extends StatelessWidget {
   Widget _buildActionButton(BuildContext context) {
     if (item.status == ItemReportStatus.matched) {
       return TextButton(
-        onPressed: onActionTap ??
+        onPressed:
+            onActionTap ??
             () {
-              _showDetailDialog(context, 'Handover Receipt #CS-8921\nCustodian: Campus Security Office');
+              _showDetailDialog(
+                context,
+                'Handover Receipt #CS-8921\nCustodian: Campus Security Office',
+              );
             },
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -371,7 +379,8 @@ class ReportCard extends StatelessWidget {
     final isFound = item.type == ItemReportType.found;
 
     return ElevatedButton(
-      onPressed: onActionTap ??
+      onPressed:
+          onActionTap ??
           () {
             if (isFound) {
               _showClaimModal(context);
@@ -380,15 +389,15 @@ class ReportCard extends StatelessWidget {
             }
           },
       style: ElevatedButton.styleFrom(
-        backgroundColor: isFound ? AppColors.primary : AppColors.surfaceContainer,
+        backgroundColor: isFound
+            ? AppColors.primary
+            : AppColors.surfaceContainer,
         foregroundColor: isFound ? Colors.white : AppColors.textPrimary,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadii.radiusMd,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.radiusMd),
       ),
       child: Text(
         isFound ? 'Claim Item' : 'I Found This',
@@ -403,7 +412,9 @@ class ReportCard extends StatelessWidget {
   void _showClaimModal(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.radiusTopSheet),
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppRadii.radiusTopSheet,
+      ),
       backgroundColor: AppColors.surfaceCard,
       builder: (context) {
         return SafeArea(
@@ -415,18 +426,25 @@ class ReportCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.verified_user_outlined, color: AppColors.primary),
+                    const Icon(
+                      Icons.verified_user_outlined,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Claim Ownership Verification',
-                      style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.titleLarge.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Item: ${item.title}',
-                  style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Container(
@@ -437,12 +455,18 @@ class ReportCard extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.lock_outline, size: 18, color: AppColors.primary),
+                      const Icon(
+                        Icons.lock_outline,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Only the campus reviewer can see your claim details.',
-                          style: AppTypography.bodySmall.copyWith(color: AppColors.onPrimaryContainer),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.onPrimaryContainer,
+                          ),
                         ),
                       ),
                     ],
@@ -457,7 +481,9 @@ class ReportCard extends StatelessWidget {
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Claim request submitted for "${item.title}"'),
+                          content: Text(
+                            'Claim request submitted for "${item.title}"',
+                          ),
                           backgroundColor: AppColors.foundAccent,
                         ),
                       );
@@ -468,7 +494,9 @@ class ReportCard extends StatelessWidget {
                     ),
                     child: Text(
                       'Submit Ownership Claim',
-                      style: AppTypography.labelLarge.copyWith(color: Colors.white),
+                      style: AppTypography.labelLarge.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -483,7 +511,9 @@ class ReportCard extends StatelessWidget {
   void _showTipModal(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.radiusTopSheet),
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppRadii.radiusTopSheet,
+      ),
       backgroundColor: AppColors.surfaceCard,
       builder: (context) {
         return SafeArea(
@@ -495,7 +525,9 @@ class ReportCard extends StatelessWidget {
               children: [
                 Text(
                   'Notify Owner of Found Item',
-                  style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.titleLarge.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -522,7 +554,9 @@ class ReportCard extends StatelessWidget {
                     ),
                     child: Text(
                       'Send Quick Tip to Owner',
-                      style: AppTypography.labelLarge.copyWith(color: Colors.white),
+                      style: AppTypography.labelLarge.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),

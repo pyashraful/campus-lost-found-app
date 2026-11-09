@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 import '../constants/app_radii.dart';
 import '../constants/app_typography.dart';
@@ -11,10 +12,7 @@ enum ItemReportStatus { open, matched, resolved, closed }
 class ItemTypeBadge extends StatelessWidget {
   final ItemReportType type;
 
-  const ItemTypeBadge({
-    super.key,
-    required this.type,
-  });
+  const ItemTypeBadge({super.key, required this.type});
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +37,7 @@ class ItemTypeBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            iconData,
-            size: 13,
-            color: Colors.white,
-          ),
+          Icon(iconData, size: 13, color: Colors.white),
           const SizedBox(width: 4),
           Text(
             label,
@@ -63,10 +57,7 @@ class ItemTypeBadge extends StatelessWidget {
 class ItemStatusChip extends StatelessWidget {
   final ItemReportStatus status;
 
-  const ItemStatusChip({
-    super.key,
-    required this.status,
-  });
+  const ItemStatusChip({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
@@ -99,10 +90,7 @@ class ItemStatusChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: AppRadii.radiusPill,
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: AppRadii.radiusPill),
       child: Text(
         label,
         style: AppTypography.labelSmall.copyWith(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -6,17 +7,19 @@ import '../../../../core/constants/app_typography.dart';
 class FilterBottomSheet extends StatefulWidget {
   final VoidCallback onApply;
 
-  const FilterBottomSheet({
-    super.key,
-    required this.onApply,
-  });
+  const FilterBottomSheet({super.key, required this.onApply});
 
-  static Future<void> show(BuildContext context, {required VoidCallback onApply}) {
+  static Future<void> show(
+    BuildContext context, {
+    required VoidCallback onApply,
+  }) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surfaceCard,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.radiusTopSheet),
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppRadii.radiusTopSheet,
+      ),
       builder: (context) => FilterBottomSheet(onApply: onApply),
     );
   }
@@ -30,14 +33,19 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   String _selectedLocation = 'All Campus';
   bool _onlyInCustody = false;
 
-  final List<String> _dateOptions = ['Today', 'Past 3 Days', 'This Week', 'All Time'];
+  final List<String> _dateOptions = [
+    'Today',
+    'Past 3 Days',
+    'This Week',
+    'All Time',
+  ];
   final List<String> _locations = [
     'All Campus',
     'Main Library',
     'Academic Buildings',
     'Central Cafeteria',
     'Student Rec Center',
-    'Dormitory Halls'
+    'Dormitory Halls',
   ];
 
   @override
@@ -68,7 +76,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               children: [
                 Text(
                   'Filter Items',
-                  style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.titleLarge.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 TextButton(
                   onPressed: () {
@@ -80,7 +90,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   },
                   child: Text(
                     'Reset',
-                    style: AppTypography.labelMedium.copyWith(color: AppColors.primary),
+                    style: AppTypography.labelMedium.copyWith(
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
               ],
@@ -109,13 +121,17 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   },
                   selectedColor: AppColors.primaryContainer,
                   labelStyle: AppTypography.labelSmall.copyWith(
-                    color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
                   side: BorderSide(
                     color: isSelected ? AppColors.primary : AppColors.outline,
                   ),
-                  shape: RoundedRectangleBorder(borderRadius: AppRadii.radiusPill),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppRadii.radiusPill,
+                  ),
                   showCheckmark: false,
                 );
               }).toList(),
@@ -142,7 +158,10 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 child: DropdownButton<String>(
                   value: _selectedLocation,
                   isExpanded: true,
-                  icon: const Icon(Icons.arrow_drop_down, color: AppColors.textSecondary),
+                  icon: const Icon(
+                    Icons.arrow_drop_down,
+                    color: AppColors.textSecondary,
+                  ),
                   items: _locations.map((loc) {
                     return DropdownMenuItem<String>(
                       value: loc,

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:campus_lost_found/app.dart';
 
@@ -23,6 +24,8 @@ void main() {
 
     // Verify Report Item FAB is present.
     expect(find.text('Report Item'), findsOneWidget);
+
+    await _settleMockDelays(tester);
   });
 
   testWidgets('App opens on the auth screen and toggles to Sign Up', (
@@ -41,4 +44,57 @@ void main() {
     expect(find.text('Already have an account?'), findsOneWidget);
     expect(find.text('Forgot password?'), findsNothing);
   });
+
+  testWidgets('My Reports tab lists own reports and claims', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CampusLostFoundApp(showAuth: false));
+    await _settleMockDelays(tester);
+
+    await tester.tap(find.text('My Reports'));
+    await _settleMockDelays(tester);
+
+    expect(find.text('My Activity'), findsOneWidget);
+    expect(find.text('My Reports (3)'), findsOneWidget);
+    expect(find.text('My Claims (4)'), findsOneWidget);
+    expect(find.text('Grey North Face Backpack'), findsOneWidget);
+
+    await tester.tap(find.text('My Claims (4)'));
+    await _settleMockDelays(tester);
+
+    expect(find.text('Blue Hydro Flask Bottle (32oz)'), findsOneWidget);
+    expect(find.text('Ready for pickup'), findsOneWidget);
+  });
+
+  testWidgets('Profile tab shows identity and toggles a preference', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CampusLostFoundApp(showAuth: false));
+    await _settleMockDelays(tester);
+
+    await tester.tap(find.text('Profile'));
+    await _settleMockDelays(tester);
+
+    expect(find.text('Ashraful M.'), findsOneWidget);
+    expect(find.text('ashraful@university.edu'), findsOneWidget);
+
+    final matchAlerts = find.widgetWithText(InkWell, 'Match alerts');
+    // Scroll past it so the tile isn't hidden under the bottom nav bar.
+    await tester.scrollUntilVisible(find.text('SUPPORT'), 200);
+    Switch switchIn() => tester.widget<Switch>(
+      find.descendant(of: matchAlerts, matching: find.byType(Switch)),
+    );
+    expect(switchIn().value, isTrue);
+
+    await tester.tap(matchAlerts);
+    await _settleMockDelays(tester);
+    expect(switchIn().value, isFalse);
+  });
+}
+
+/// Lets the mock repositories' simulated network delays finish.
+Future<void> _settleMockDelays(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
 }

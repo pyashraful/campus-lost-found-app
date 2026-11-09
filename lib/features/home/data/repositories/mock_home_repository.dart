@@ -9,21 +9,18 @@ class MockHomeRepository implements HomeRepository {
       type: ItemReportType.found,
       title: 'Black JBL Flip 6 Bluetooth Speaker',
       categoryName: 'Electronics',
-      description:
-          'Found left behind on the back row desk after CS301 lecture. It has a small scuff mark on the passive radiator and a custom paracord strap attached. Turn-on sound works.',
+      description: 'Found left behind on the back row desk after CS301 lecture. It has a small scuff mark on the passive radiator and a custom paracord strap attached. Turn-on sound works.',
       locationName: 'Academic Building 2, Room 304',
       locationDetail: 'Lecture Hall West Wing · Level 3',
       eventDate: DateTime.now().subtract(const Duration(hours: 3)),
       status: ItemReportStatus.open,
       custodyLocation: 'Academic Building 2, Room 304',
       custodyNote: 'In Safe Keeping — Held by student until handover',
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuA9SJxCfs1pmtff1KPxqd9uVpiPzII8EmC3a5fOtPp1Fx1MsR45Zh6x8N1w56WjbZpOP0sVHcBfxK8wXLcPOrq6NQEwnfxwhuTSOlNaIdz8PrQJnzR7YQaxkURBxf1WqT1m1_1ybbiqt8qR3blYU-swQXeZKitv6XOuni83oOvQ9H7UV5o5oefq9WbhNx4a6Rl-uf4Cb3a_YXwG97vCYlxIGy5YBUspDS2f9UXzTjH3fOayNn3IvSMV',
+      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA9SJxCfs1pmtff1KPxqd9uVpiPzII8EmC3a5fOtPp1Fx1MsR45Zh6x8N1w56WjbZpOP0sVHcBfxK8wXLcPOrq6NQEwnfxwhuTSOlNaIdz8PrQJnzR7YQaxkURBxf1WqT1m1_1ybbiqt8qR3blYU-swQXeZKitv6XOuni83oOvQ9H7UV5o5oefq9WbhNx4a6Rl-uf4Cb3a_YXwG97vCYlxIGy5YBUspDS2f9UXzTjH3fOayNn3IvSMV',
       reporterName: 'Ashraful M.',
       reporterRole: 'Student',
       reporterDepartment: 'Computer Science · Class of 2025',
-      reporterAvatar:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuDBDsEj6Kx97iGO_tSuq3f2BOPFekMfFc61HG2wDdluBd8P8jVWfDeFlHt60fadXTxJJ334JoNOkBm-h4RARHOmC49Xf8X_ibppQ-7SqKI_c5qO2sTXoBTeCZJK7XtvgW6JboJRQrvNlRfBD2ClgM-ZlxtABcqt9Qq49FOYfa_yIhCkssTZhVXCPak629jgcMDEMjho58LH2SRZxkN-W92nTL-7e8Z-JD8t4P0ybJjlw3BSKTRalJlS',
+      reporterAvatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDBDsEj6Kx97iGO_tSuq3f2BOPFekMfFc61HG2wDdluBd8P8jVWfDeFlHt60fadXTxJJ334JoNOkBm-h4RARHOmC49Xf8X_ibppQ-7SqKI_c5qO2sTXoBTeCZJK7XtvgW6JboJRQrvNlRfBD2ClgM-ZlxtABcqt9Qq49FOYfa_yIhCkssTZhVXCPak629jgcMDEMjho58LH2SRZxkN-W92nTL-7e8Z-JD8t4P0ybJjlw3BSKTRalJlS',
       attributes: const {
         'Color': 'Midnight Black',
         'Condition': 'Good',
@@ -57,7 +54,8 @@ class MockHomeRepository implements HomeRepository {
       type: ItemReportType.lost,
       title: 'Scientific Calculator Casio fx-991EX',
       categoryName: 'Electronics',
-      description: 'Casio ClassWiz calculator urgently needed for upcoming midterms.',
+      description:
+          'Casio ClassWiz calculator urgently needed for upcoming midterms.',
       locationName: 'Academic Building 2, Room 304',
       locationDetail: 'Math Lab Wing · Ground Floor',
       eventDate: DateTime.now().subtract(const Duration(days: 1)),
@@ -102,7 +100,8 @@ class MockHomeRepository implements HomeRepository {
       type: ItemReportType.found,
       title: 'Dorm Keys & Red Coil Keychain',
       categoryName: 'Keys',
-      description: 'Set of 2 brass room keys and an electronic fob on red coiled strap.',
+      description:
+          'Set of 2 brass room keys and an electronic fob on red coiled strap.',
       locationName: 'Courtyard Benches outside North Dorms',
       locationDetail: 'Building B Entrance Plaza',
       eventDate: DateTime.now().subtract(const Duration(hours: 7)),
@@ -122,7 +121,8 @@ class MockHomeRepository implements HomeRepository {
       type: ItemReportType.found,
       title: 'Organic Chemistry 8th Edition (Wade)',
       categoryName: 'Books',
-      description: 'Hardcover textbook with yellow sticky notes in chapters 4 and 5.',
+      description:
+          'Hardcover textbook with yellow sticky notes in chapters 4 and 5.',
       locationName: 'Student Union Lounge, 3rd Floor',
       locationDetail: 'East Atrium Study Table',
       eventDate: DateTime.now().subtract(const Duration(hours: 5)),
@@ -137,6 +137,36 @@ class MockHomeRepository implements HomeRepository {
         'Author': 'L.G. Wade Jr.',
         'Condition': 'Highlighted',
       },
+    ),
+    // More reports by the signed-in demo user (see MockProfileRepository).
+    ReportItem(
+      id: 'LF-84811',
+      type: ItemReportType.lost,
+      title: 'Grey North Face Backpack',
+      categoryName: 'Bags',
+      description: 'Grey Borealis backpack with a laptop sleeve and a CSE club keychain on the zipper. Left near the cafeteria charging bench.',
+      locationName: 'Central Cafeteria',
+      locationDetail: 'Ground Floor · Charging Bench',
+      eventDate: DateTime.now().subtract(const Duration(days: 2, hours: 4)),
+      status: ItemReportStatus.open,
+      reporterName: 'Ashraful M.',
+      reporterRole: 'Student',
+      reporterDepartment: 'Computer Science · Class of 2025',
+      hasReward: true,
+      attributes: const {'Color': 'Heather Grey', 'Brand': 'The North Face'},
+    ),
+    ReportItem(
+      id: 'LF-83390',
+      type: ItemReportType.lost,
+      title: 'AirPods Pro Charging Case',
+      categoryName: 'Electronics',
+      description: 'White AirPods Pro case with a small sticker on the back.',
+      locationName: 'Gymnasium Locker Room',
+      eventDate: DateTime.now().subtract(const Duration(days: 12)),
+      status: ItemReportStatus.resolved,
+      reporterName: 'Ashraful M.',
+      reporterRole: 'Student',
+      reporterDepartment: 'Computer Science · Class of 2025',
     ),
   ];
 
@@ -162,7 +192,8 @@ class MockHomeRepository implements HomeRepository {
       if (searchQuery != null && searchQuery.trim().isNotEmpty) {
         final query = searchQuery.toLowerCase().trim();
         final matchTitle = item.title.toLowerCase().contains(query);
-        final matchDesc = item.description?.toLowerCase().contains(query) ?? false;
+        final matchDesc =
+            item.description?.toLowerCase().contains(query) ?? false;
         final matchLoc = item.locationName.toLowerCase().contains(query);
         final matchCat = item.categoryName.toLowerCase().contains(query);
         if (!matchTitle && !matchDesc && !matchLoc && !matchCat) {
@@ -181,11 +212,7 @@ class MockHomeRepository implements HomeRepository {
   @override
   Future<Map<String, int>> getReportCounts() async {
     // Totals reflecting active campus items matching Stitch design
-    return {
-      'all': 28,
-      'lost': 12,
-      'found': 16,
-    };
+    return {'all': 28, 'lost': 12, 'found': 16};
   }
 
   @override
@@ -232,5 +259,25 @@ class MockHomeRepository implements HomeRepository {
     await Future.delayed(const Duration(milliseconds: 350));
     _items.insert(0, item);
     return item;
+  }
+
+  @override
+  Future<ReportItem?> updateReportStatus(
+    String id,
+    ItemReportStatus status,
+  ) async {
+    await Future.delayed(const Duration(milliseconds: 200));
+    final index = _items.indexWhere((element) => element.id == id);
+    if (index == -1) return null;
+    _items[index] = _items[index].copyWith(status: status);
+    return _items[index];
+  }
+
+  @override
+  Future<bool> deleteReport(String id) async {
+    await Future.delayed(const Duration(milliseconds: 200));
+    final before = _items.length;
+    _items.removeWhere((element) => element.id == id);
+    return _items.length < before;
   }
 }

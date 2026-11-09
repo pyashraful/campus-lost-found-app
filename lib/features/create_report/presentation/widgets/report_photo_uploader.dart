@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -44,12 +45,20 @@ class ReportPhotoUploader extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   'Attach Photo',
-                  style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.titleLarge.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 ListTile(
-                  leading: const Icon(Icons.camera_alt_outlined, color: AppColors.primary),
-                  title: Text('Take Photo with Camera', style: AppTypography.bodyLarge),
+                  leading: const Icon(
+                    Icons.camera_alt_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    'Take Photo with Camera',
+                    style: AppTypography.bodyLarge,
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     onAddPhoto(
@@ -58,8 +67,14 @@ class ReportPhotoUploader extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
-                  title: Text('Choose from Campus Gallery', style: AppTypography.bodyLarge),
+                  leading: const Icon(
+                    Icons.photo_library_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    'Choose from Campus Gallery',
+                    style: AppTypography.bodyLarge,
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     onAddPhoto(
@@ -186,4 +201,3 @@ class ReportPhotoUploader extends StatelessWidget {
     );
   }
 }
-

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -16,7 +17,8 @@ class ClaimVerificationScreen extends StatefulWidget {
   });
 
   @override
-  State<ClaimVerificationScreen> createState() => _ClaimVerificationScreenState();
+  State<ClaimVerificationScreen> createState() =>
+      _ClaimVerificationScreenState();
 }
 
 class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
@@ -38,9 +40,7 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
     _marksController = TextEditingController(
       text: "Orange paracord loop on strap hook, faint scratch on 'J'",
     );
-    _btNameController = TextEditingController(
-      text: "Alex's JBL Flip 6",
-    );
+    _btNameController = TextEditingController(text: "Alex's JBL Flip 6");
     _locationCorroborationController = TextEditingController(
       text: 'Left in Room 304 after CS301 lecture, back row near window',
     );
@@ -87,7 +87,8 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
       _isSubmitting = true;
     });
 
-    final proof = '${_marksController.text.trim()} | Device/SN: ${_btNameController.text.trim()} | Lost context: ${_locationCorroborationController.text.trim()} | Attachment: ${_attachedFileName ?? "None"}';
+    final proof =
+        '${_marksController.text.trim()} | Device/SN: ${_btNameController.text.trim()} | Lost context: ${_locationCorroborationController.text.trim()} | Attachment: ${_attachedFileName ?? "None"}';
     final success = await widget.controller.submitClaim(
       proofDescription: proof,
       contactInfo: _contactController.text.trim(),
@@ -104,7 +105,11 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -113,11 +118,15 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                     children: [
                       Text(
                         'Verification Submitted',
-                        style: AppTypography.labelLarge.copyWith(color: Colors.white),
+                        style: AppTypography.labelLarge.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
                       Text(
                         'Campus desk and finder have been notified.',
-                        style: AppTypography.bodySmall.copyWith(color: Colors.white70),
+                        style: AppTypography.bodySmall.copyWith(
+                          color: Colors.white70,
+                        ),
                       ),
                     ],
                   ),
@@ -156,7 +165,10 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: AppColors.textPrimary,
+                    ),
                     tooltip: 'Back',
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -184,7 +196,10 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.foundContainer,
                       borderRadius: AppRadii.radiusPill,
@@ -202,7 +217,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          item.type == ItemReportType.found ? 'Found Item' : 'Lost Item',
+                          item.type == ItemReportType.found
+                              ? 'Found Item'
+                              : 'Lost Item',
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.foundAccent,
                             fontWeight: FontWeight.w700,
@@ -253,7 +270,10 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                                 : null,
                           ),
                           child: item.imageUrl == null
-                              ? const Icon(Icons.inventory_2_outlined, color: AppColors.textSecondary)
+                              ? const Icon(
+                                  Icons.inventory_2_outlined,
+                                  color: AppColors.textSecondary,
+                                )
                               : null,
                         ),
                         const SizedBox(width: 12),
@@ -313,7 +333,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.primaryContainer.withValues(alpha: 0.7),
                       borderRadius: AppRadii.radiusXl,
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.15),
+                      ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,7 +395,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                                 color: AppColors.textPrimary,
                               ),
                               children: const [
-                                TextSpan(text: 'Unique marks, scratches, or accessories '),
+                                TextSpan(
+                                  text: 'Unique marks, scratches, or accessories ',
+                                ),
                                 TextSpan(
                                   text: '*',
                                   style: TextStyle(color: AppColors.lostAccent),
@@ -388,7 +412,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                               return Text(
                                 '$count/300',
                                 style: AppTypography.labelSmall.copyWith(
-                                  color: count > 280 ? AppColors.lostAccent : AppColors.textSecondary,
+                                  color: count > 280
+                                      ? AppColors.lostAccent
+                                      : AppColors.textSecondary,
                                   fontWeight: FontWeight.w600,
                                 ),
                               );
@@ -407,29 +433,48 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                           }
                           return null;
                         },
-                        buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-                        style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+                        buildCounter: (
+                          _, {
+                          required currentLength,
+                          required isFocused,
+                          maxLength,
+                        }) => null,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
                         decoration: InputDecoration(
                           hintText: 'E.g., Color of lanyard, specific dent on base, keychain...',
-                          hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
+                          hintStyle: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
                           filled: true,
                           fillColor: AppColors.surfaceCard,
                           contentPadding: const EdgeInsets.all(12),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.outline),
+                            borderSide: const BorderSide(
+                              color: AppColors.outline,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 1.5,
+                            ),
                           ),
                           errorBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.error),
+                            borderSide: const BorderSide(
+                              color: AppColors.error,
+                            ),
                           ),
                           focusedErrorBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+                            borderSide: const BorderSide(
+                              color: AppColors.error,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -448,7 +493,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                             color: AppColors.textPrimary,
                           ),
                           children: const [
-                            TextSpan(text: 'Bluetooth device name or serial hint '),
+                            TextSpan(
+                              text: 'Bluetooth device name or serial hint ',
+                            ),
                             TextSpan(
                               text: '*',
                               style: TextStyle(color: AppColors.lostAccent),
@@ -465,7 +512,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                           }
                           return null;
                         },
-                        style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
                         decoration: InputDecoration(
                           prefixIcon: const Icon(
                             Icons.bluetooth_rounded,
@@ -473,25 +522,40 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                             color: AppColors.textSecondary,
                           ),
                           hintText: "e.g. Alex's JBL Flip 6 or SN hint...",
-                          hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
+                          hintStyle: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
                           filled: true,
                           fillColor: AppColors.surfaceCard,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.outline),
+                            borderSide: const BorderSide(
+                              color: AppColors.outline,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 1.5,
+                            ),
                           ),
                           errorBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.error),
+                            borderSide: const BorderSide(
+                              color: AppColors.error,
+                            ),
                           ),
                           focusedErrorBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+                            borderSide: const BorderSide(
+                              color: AppColors.error,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -513,7 +577,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _locationCorroborationController,
-                        style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
                         decoration: InputDecoration(
                           prefixIcon: const Icon(
                             Icons.place_outlined,
@@ -521,17 +587,27 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                             color: AppColors.textSecondary,
                           ),
                           hintText: 'e.g. Room 304, Lecture Hall West Wing around 2 PM',
-                          hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
+                          hintStyle: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
                           filled: true,
                           fillColor: AppColors.surfaceCard,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.outline),
+                            borderSide: const BorderSide(
+                              color: AppColors.outline,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -567,7 +643,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                           }
                           return null;
                         },
-                        style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
                         decoration: InputDecoration(
                           prefixIcon: const Icon(
                             Icons.badge_outlined,
@@ -575,25 +653,40 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                             color: AppColors.textSecondary,
                           ),
                           hintText: 'student@university.edu or student ID',
-                          hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
+                          hintStyle: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
                           filled: true,
                           fillColor: AppColors.surfaceCard,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.outline),
+                            borderSide: const BorderSide(
+                              color: AppColors.outline,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 1.5,
+                            ),
                           ),
                           errorBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.error),
+                            borderSide: const BorderSide(
+                              color: AppColors.error,
+                            ),
                           ),
                           focusedErrorBorder: OutlineInputBorder(
                             borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+                            borderSide: const BorderSide(
+                              color: AppColors.error,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -628,7 +721,10 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                       if (_attachedFileName != null) ...[
                         // File Attached Chip
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.surfaceCard,
                             borderRadius: AppRadii.radiusLg,
@@ -745,7 +841,10 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppColors.primaryContainer,
                                 borderRadius: AppRadii.radiusPill,
@@ -796,7 +895,10 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        const Divider(height: 1, color: AppColors.outlineVariant),
+                        const Divider(
+                          height: 1,
+                          color: AppColors.outlineVariant,
+                        ),
                         const SizedBox(height: 10),
                         Row(
                           children: [
@@ -809,9 +911,13 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                             Expanded(
                               child: RichText(
                                 text: TextSpan(
-                                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
                                   children: const [
-                                    TextSpan(text: 'Average moderator response: '),
+                                    TextSpan(
+                                      text: 'Average moderator response: ',
+                                    ),
                                     TextSpan(
                                       text: '2–4 hours',
                                       style: TextStyle(
@@ -819,7 +925,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                                         color: AppColors.textPrimary,
                                       ),
                                     ),
-                                    TextSpan(text: ' during desk hours (8 AM–7 PM).'),
+                                    TextSpan(
+                                      text: ' during desk hours (8 AM–7 PM).',
+                                    ),
                                   ],
                                 ),
                               ),
@@ -874,7 +982,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                     child: ElevatedButton(
                       onPressed: _isSubmitting ? null : _handleSubmit,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _isSubmittedSuccess ? AppColors.foundAccent : AppColors.primary,
+                        backgroundColor: _isSubmittedSuccess
+                            ? AppColors.foundAccent
+                            : AppColors.primary,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: const StadiumBorder(),
@@ -892,7 +1002,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  _isSubmittedSuccess ? 'Claim Submitted' : 'Submit Ownership Claim',
+                                  _isSubmittedSuccess
+                                      ? 'Claim Submitted'
+                                      : 'Submit Ownership Claim',
                                   style: AppTypography.labelLarge.copyWith(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700,
@@ -900,7 +1012,9 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                                 ),
                                 const SizedBox(width: 6),
                                 Icon(
-                                  _isSubmittedSuccess ? Icons.check_circle_rounded : Icons.arrow_forward_rounded,
+                                  _isSubmittedSuccess
+                                      ? Icons.check_circle_rounded
+                                      : Icons.arrow_forward_rounded,
                                   size: 18,
                                   color: Colors.white,
                                 ),
@@ -956,7 +1070,9 @@ class _TimelineStep extends StatelessWidget {
             height: 24,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isActive ? AppColors.primary : AppColors.surfaceContainerHigh,
+              color: isActive
+                  ? AppColors.primary
+                  : AppColors.surfaceContainerHigh,
             ),
             child: Center(
               child: isCompleted
@@ -964,7 +1080,9 @@ class _TimelineStep extends StatelessWidget {
                   : Text(
                       number,
                       style: AppTypography.labelSmall.copyWith(
-                        color: isActive ? Colors.white : AppColors.textSecondary,
+                        color: isActive
+                            ? Colors.white
+                            : AppColors.textSecondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

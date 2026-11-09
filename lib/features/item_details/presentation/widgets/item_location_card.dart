@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -8,10 +9,7 @@ import 'campus_map_sheet.dart';
 class ItemLocationCard extends StatelessWidget {
   final ReportItem item;
 
-  const ItemLocationCard({
-    super.key,
-    required this.item,
-  });
+  const ItemLocationCard({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +18,7 @@ class ItemLocationCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceCard,
         borderRadius: AppRadii.radiusXl,
-        border: Border.all(
-          color: AppColors.outlineVariant,
-          width: 1,
-        ),
+        border: Border.all(color: AppColors.outlineVariant, width: 1),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
@@ -75,7 +70,8 @@ class ItemLocationCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (item.locationDetail != null && item.locationDetail!.isNotEmpty)
+                if (item.locationDetail != null &&
+                    item.locationDetail!.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
                     child: Text(

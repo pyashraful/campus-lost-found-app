@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -18,10 +19,7 @@ import 'claim_verification_screen.dart';
 class ItemDetailsScreen extends StatelessWidget {
   final ReportItem item;
 
-  const ItemDetailsScreen({
-    super.key,
-    required this.item,
-  });
+  const ItemDetailsScreen({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +53,10 @@ class _ItemDetailsView extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.textPrimary,
+            ),
             tooltip: 'Back',
             onPressed: () => Navigator.pop(context, item),
           ),
@@ -68,17 +69,18 @@ class _ItemDetailsView extends StatelessWidget {
           ),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(1),
-            child: Container(
-              color: AppColors.outlineVariant,
-              height: 1,
-            ),
+            child: Container(color: AppColors.outlineVariant, height: 1),
           ),
           actions: [
             // Bookmark / Save Action
             IconButton(
               icon: Icon(
-                controller.isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                color: controller.isBookmarked ? AppColors.primary : AppColors.textPrimary,
+                controller.isBookmarked
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                color: controller.isBookmarked
+                    ? AppColors.primary
+                    : AppColors.textPrimary,
               ),
               tooltip: controller.isBookmarked ? 'Saved' : 'Save Item',
               onPressed: () {
@@ -86,7 +88,9 @@ class _ItemDetailsView extends StatelessWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      controller.isBookmarked ? 'Item saved to your list.' : 'Item removed from your list.',
+                      controller.isBookmarked
+                          ? 'Item saved to your list.'
+                          : 'Item removed from your list.',
                     ),
                     duration: const Duration(seconds: 1),
                   ),
@@ -96,7 +100,10 @@ class _ItemDetailsView extends StatelessWidget {
 
             // More Options Dropdown Menu
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.textPrimary),
+              icon: const Icon(
+                Icons.more_vert_rounded,
+                color: AppColors.textPrimary,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: AppRadii.radiusLg,
                 side: const BorderSide(color: AppColors.outline),
@@ -123,7 +130,11 @@ class _ItemDetailsView extends StatelessWidget {
                   value: 'share',
                   child: Row(
                     children: [
-                      Icon(Icons.share_outlined, size: 20, color: AppColors.textPrimary),
+                      Icon(
+                        Icons.share_outlined,
+                        size: 20,
+                        color: AppColors.textPrimary,
+                      ),
                       SizedBox(width: 10),
                       Text('Share Link'),
                     ],
@@ -133,9 +144,16 @@ class _ItemDetailsView extends StatelessWidget {
                   value: 'flag',
                   child: Row(
                     children: [
-                      Icon(Icons.flag_outlined, size: 20, color: AppColors.error),
+                      Icon(
+                        Icons.flag_outlined,
+                        size: 20,
+                        color: AppColors.error,
+                      ),
                       SizedBox(width: 10),
-                      Text('Flag Report', style: TextStyle(color: AppColors.error)),
+                      Text(
+                        'Flag Report',
+                        style: TextStyle(color: AppColors.error),
+                      ),
                     ],
                   ),
                 ),
@@ -234,11 +252,17 @@ class _ItemDetailsView extends StatelessWidget {
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Your claim is currently under review by the student finder.'),
+                                  content: Text(
+                                    'Your claim is currently under review by the student finder.',
+                                  ),
                                 ),
                               );
                             },
-                            icon: const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.foundAccent),
+                            icon: const Icon(
+                              Icons.check_circle_rounded,
+                              size: 20,
+                              color: AppColors.foundAccent,
+                            ),
                             label: Text(
                               'Claim Submitted • Pending Verification',
                               style: AppTypography.labelLarge.copyWith(

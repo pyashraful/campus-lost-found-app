@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -78,7 +79,11 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
           ),
           if (_controller.text.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary),
+              icon: const Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
               onPressed: () {
                 _controller.clear();
                 widget.onSearchChanged('');
@@ -86,7 +91,11 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
               },
             ),
           IconButton(
-            icon: const Icon(Icons.tune_rounded, size: 20, color: AppColors.textSecondary),
+            icon: const Icon(
+              Icons.tune_rounded,
+              size: 20,
+              color: AppColors.textSecondary,
+            ),
             tooltip: 'Filter options',
             onPressed: widget.onFilterTap,
           ),

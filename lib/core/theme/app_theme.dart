@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 import '../constants/app_radii.dart';
 import '../constants/app_typography.dart';
@@ -68,15 +69,24 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceContainerLow,
-        hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        hintStyle: AppTypography.bodyMedium.copyWith(
+          color: AppColors.textSecondary,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: AppRadii.radiusLg,
-          borderSide: BorderSide(color: AppColors.outline.withValues(alpha: 0.6)),
+          borderSide: BorderSide(
+            color: AppColors.outline.withValues(alpha: 0.6),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadii.radiusLg,
-          borderSide: BorderSide(color: AppColors.outline.withValues(alpha: 0.6)),
+          borderSide: BorderSide(
+            color: AppColors.outline.withValues(alpha: 0.6),
+          ),
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: AppRadii.radiusLg,

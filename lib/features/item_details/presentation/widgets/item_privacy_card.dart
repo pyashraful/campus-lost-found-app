@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -13,10 +14,7 @@ class ItemPrivacyCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
         borderRadius: AppRadii.radiusLg,
-        border: Border.all(
-          color: AppColors.outlineVariant,
-          width: 1,
-        ),
+        border: Border.all(color: AppColors.outlineVariant, width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

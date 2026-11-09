@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -8,17 +9,20 @@ import '../../../home/data/models/report_item.dart';
 class ItemHeroPreview extends StatelessWidget {
   final ReportItem item;
 
-  const ItemHeroPreview({
-    super.key,
-    required this.item,
-  });
+  const ItemHeroPreview({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
     final isFound = item.type == ItemReportType.found;
-    final badgeContainerColor = isFound ? AppColors.foundContainer : AppColors.lostContainer;
-    final badgeAccentColor = isFound ? AppColors.foundAccent : AppColors.lostAccent;
-    final badgeIcon = isFound ? Icons.check_circle_rounded : Icons.error_rounded;
+    final badgeContainerColor = isFound
+        ? AppColors.foundContainer
+        : AppColors.lostContainer;
+    final badgeAccentColor = isFound
+        ? AppColors.foundAccent
+        : AppColors.lostAccent;
+    final badgeIcon = isFound
+        ? Icons.check_circle_rounded
+        : Icons.error_rounded;
     final badgeLabel = isFound ? 'FOUND' : 'LOST';
 
     return Container(
@@ -26,10 +30,7 @@ class ItemHeroPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
         borderRadius: AppRadii.radiusXl,
-        border: Border.all(
-          color: AppColors.outlineVariant,
-          width: 1,
-        ),
+        border: Border.all(color: AppColors.outlineVariant, width: 1),
       ),
       child: ClipRRect(
         borderRadius: AppRadii.radiusXl,
@@ -64,7 +65,10 @@ class ItemHeroPreview extends StatelessWidget {
                 top: 12,
                 left: 12,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: badgeContainerColor.withValues(alpha: 0.95),
                     borderRadius: AppRadii.radiusPill,
@@ -83,11 +87,7 @@ class ItemHeroPreview extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        badgeIcon,
-                        size: 15,
-                        color: badgeAccentColor,
-                      ),
+                      Icon(badgeIcon, size: 15, color: badgeAccentColor),
                       const SizedBox(width: 5),
                       Text(
                         badgeLabel,
@@ -107,7 +107,10 @@ class ItemHeroPreview extends StatelessWidget {
                 top: 12,
                 right: 12,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceCard.withValues(alpha: 0.95),
                     borderRadius: AppRadii.radiusPill,

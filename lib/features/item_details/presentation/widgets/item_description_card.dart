@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -7,10 +8,7 @@ import '../../../home/data/models/report_item.dart';
 class ItemDescriptionCard extends StatelessWidget {
   final ReportItem item;
 
-  const ItemDescriptionCard({
-    super.key,
-    required this.item,
-  });
+  const ItemDescriptionCard({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
@@ -22,10 +20,7 @@ class ItemDescriptionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceCard,
         borderRadius: AppRadii.radiusXl,
-        border: Border.all(
-          color: AppColors.outlineVariant,
-          width: 1,
-        ),
+        border: Border.all(color: AppColors.outlineVariant, width: 1),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
@@ -75,7 +70,10 @@ class ItemDescriptionCard extends StatelessWidget {
               runSpacing: 8,
               children: attributes.entries.map((entry) {
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceContainer,
                     borderRadius: AppRadii.radiusPill,

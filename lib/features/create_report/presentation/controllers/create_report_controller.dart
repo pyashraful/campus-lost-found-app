@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../home/data/models/report_item.dart';
 import '../../../home/data/repositories/home_repository.dart';
 
@@ -10,20 +11,25 @@ class CreateReportController extends ChangeNotifier {
     ItemReportType initialType = ItemReportType.lost,
   }) : _reportType = initialType {
     _titleController = TextEditingController(text: 'Black JBL Flip 6 Speaker');
-    _detailLocationController = TextEditingController(text: 'Near podium, rows 1-4');
+    _detailLocationController = TextEditingController(
+      text: 'Near podium, rows 1-4',
+    );
     _descriptionController = TextEditingController(
       text: 'Found on desk in back row with small scuff mark on passive radiator.',
     );
     _serialHintController = TextEditingController(text: 'SN ends with -8842');
     _rewardController = TextEditingController(text: '20');
-    _reporterContactController = TextEditingController(text: 'ashraful@university.edu');
+    _reporterContactController = TextEditingController(
+      text: 'ashraful@university.edu',
+    );
   }
 
   late final TextEditingController _titleController;
   TextEditingController get titleController => _titleController;
 
   late final TextEditingController _detailLocationController;
-  TextEditingController get detailLocationController => _detailLocationController;
+  TextEditingController get detailLocationController =>
+      _detailLocationController;
 
   late final TextEditingController _descriptionController;
   TextEditingController get descriptionController => _descriptionController;
@@ -35,7 +41,8 @@ class CreateReportController extends ChangeNotifier {
   TextEditingController get rewardController => _rewardController;
 
   late final TextEditingController _reporterContactController;
-  TextEditingController get reporterContactController => _reporterContactController;
+  TextEditingController get reporterContactController =>
+      _reporterContactController;
 
   ItemReportType _reportType;
   ItemReportType get reportType => _reportType;
@@ -137,13 +144,13 @@ class CreateReportController extends ChangeNotifier {
         imageUrl: _photos.isNotEmpty ? _photos.first : null,
         custodyLocation: _reportType == ItemReportType.found
             ? (_custodyStatus == 'security'
-                ? 'Campus Security / Information Desk'
-                : 'Held with Finder')
+                  ? 'Campus Security / Information Desk'
+                  : 'Held with Finder')
             : null,
         custodyNote: _reportType == ItemReportType.found
             ? (_custodyStatus == 'security'
-                ? 'Surrendered to official desk (Library / Union)'
-                : 'Kept safely for verified campus handover')
+                  ? 'Surrendered to official desk (Library / Union)'
+                  : 'Kept safely for verified campus handover')
             : null,
         reporterName: 'Ashraful M.',
         reporterRole: 'Student',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -36,7 +37,9 @@ class CategoryChipSelector extends StatelessWidget {
               duration: const Duration(milliseconds: 150),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.textPrimary : AppColors.surfaceCard,
+                color: isSelected
+                    ? AppColors.textPrimary
+                    : AppColors.surfaceCard,
                 borderRadius: AppRadii.radiusPill,
                 border: Border.all(
                   color: isSelected ? AppColors.textPrimary : AppColors.outline,
@@ -50,15 +53,21 @@ class CategoryChipSelector extends StatelessWidget {
                     Icon(
                       category.icon,
                       size: 14,
-                      color: isSelected ? Colors.white : AppColors.textSecondary,
+                      color: isSelected
+                          ? Colors.white
+                          : AppColors.textSecondary,
                     ),
                     const SizedBox(width: 5),
                   ],
                   Text(
                     category.name,
                     style: AppTypography.labelMedium.copyWith(
-                      color: isSelected ? Colors.white : AppColors.textSecondary,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                      color: isSelected
+                          ? Colors.white
+                          : AppColors.textSecondary,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
                     ),
                   ),
                 ],

@@ -7,6 +7,10 @@ import 'features/home/data/repositories/home_repository.dart';
 import 'features/home/data/repositories/mock_home_repository.dart';
 import 'features/home/presentation/controllers/home_controller.dart';
 import 'features/home/presentation/screens/main_navigation_screen.dart';
+import 'features/my_reports/data/repositories/claims_repository.dart';
+import 'features/my_reports/presentation/controllers/my_reports_controller.dart';
+import 'features/profile/data/repositories/profile_repository.dart';
+import 'features/profile/presentation/controllers/profile_controller.dart';
 
 class CampusLostFoundApp extends StatelessWidget {
   final HomeRepository? homeRepository;
@@ -30,6 +34,23 @@ class CampusLostFoundApp extends StatelessWidget {
         ChangeNotifierProvider<HomeController>(
           create: (context) =>
               HomeController(repository: context.read<HomeRepository>()),
+        ),
+        Provider<ProfileRepository>(create: (_) => MockProfileRepository()),
+        Provider<ClaimsRepository>(
+          create: (context) => MockClaimsRepository(
+            homeRepository: context.read<HomeRepository>(),
+          ),
+        ),
+        ChangeNotifierProvider<ProfileController>(
+          create: (context) =>
+              ProfileController(repository: context.read<ProfileRepository>()),
+        ),
+        ChangeNotifierProvider<MyReportsController>(
+          create: (context) => MyReportsController(
+            homeRepository: context.read<HomeRepository>(),
+            claimsRepository: context.read<ClaimsRepository>(),
+            profileRepository: context.read<ProfileRepository>(),
+          ),
         ),
       ],
       child: MaterialApp(

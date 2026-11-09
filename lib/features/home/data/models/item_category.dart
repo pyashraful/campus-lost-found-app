@@ -5,11 +5,7 @@ class ItemCategory {
   final String name;
   final IconData? icon;
 
-  const ItemCategory({
-    this.id,
-    required this.name,
-    this.icon,
-  });
+  const ItemCategory({this.id, required this.name, this.icon});
 
   static const List<ItemCategory> defaultCategories = [
     ItemCategory(id: null, name: 'All'),

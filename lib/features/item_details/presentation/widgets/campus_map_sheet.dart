@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -7,17 +8,16 @@ import '../../../home/data/models/report_item.dart';
 class CampusMapSheet extends StatelessWidget {
   final ReportItem item;
 
-  const CampusMapSheet({
-    super.key,
-    required this.item,
-  });
+  const CampusMapSheet({super.key, required this.item});
 
   static Future<void> show(BuildContext context, ReportItem item) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surfaceCard,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.radiusTopSheet),
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppRadii.radiusTopSheet,
+      ),
       builder: (context) => CampusMapSheet(item: item),
     );
   }
@@ -50,7 +50,11 @@ class CampusMapSheet extends StatelessWidget {
                     color: AppColors.primaryContainer,
                     borderRadius: AppRadii.radiusMd,
                   ),
-                  child: const Icon(Icons.map_rounded, color: AppColors.primary, size: 24),
+                  child: const Icon(
+                    Icons.map_rounded,
+                    color: AppColors.primary,
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -92,9 +96,7 @@ class CampusMapSheet extends StatelessWidget {
                 children: [
                   // Stylized grid background representing building floor plan
                   Positioned.fill(
-                    child: CustomPaint(
-                      painter: _MapGridPainter(),
-                    ),
+                    child: CustomPaint(painter: _MapGridPainter()),
                   ),
 
                   // Center Location Pin Callout
@@ -103,7 +105,10 @@ class CampusMapSheet extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
                             borderRadius: AppRadii.radiusPill,
@@ -138,7 +143,10 @@ class CampusMapSheet extends StatelessWidget {
                     bottom: 12,
                     left: 12,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.9),
                         borderRadius: AppRadii.radiusMd,
@@ -146,7 +154,11 @@ class CampusMapSheet extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.corporate_fare_rounded, size: 14, color: AppColors.textSecondary),
+                          const Icon(
+                            Icons.corporate_fare_rounded,
+                            size: 14,
+                            color: AppColors.textSecondary,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             item.locationName,
@@ -174,7 +186,11 @@ class CampusMapSheet extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.directions_walk_rounded, color: AppColors.primary, size: 20),
+                  const Icon(
+                    Icons.directions_walk_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

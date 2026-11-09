@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -46,7 +47,10 @@ class ReportLocationPicker extends StatelessWidget {
           builder: (context, scrollController) {
             return SafeArea(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -65,12 +69,16 @@ class ReportLocationPicker extends StatelessWidget {
                       reportType == ItemReportType.lost
                           ? 'Where did you lose it?'
                           : 'Where did you find it?',
-                      style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w700),
+                      style: AppTypography.titleLarge.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Choose a campus building or key location',
-                      style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Expanded(
@@ -86,14 +94,17 @@ class ReportLocationPicker extends StatelessWidget {
                           final isSelected = loc == selectedLocation;
 
                           return ListTile(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 2,
+                            ),
                             leading: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? (reportType == ItemReportType.lost
-                                        ? AppColors.lostContainer
-                                        : AppColors.foundContainer)
+                                          ? AppColors.lostContainer
+                                          : AppColors.foundContainer)
                                     : AppColors.surfaceContainerLow,
                                 borderRadius: AppRadii.radiusMd,
                               ),
@@ -102,15 +113,17 @@ class ReportLocationPicker extends StatelessWidget {
                                 size: 20,
                                 color: isSelected
                                     ? (reportType == ItemReportType.lost
-                                        ? AppColors.lostAccent
-                                        : AppColors.foundAccent)
+                                          ? AppColors.lostAccent
+                                          : AppColors.foundAccent)
                                     : AppColors.textSecondary,
                               ),
                             ),
                             title: Text(
                               loc,
                               style: AppTypography.bodyMedium.copyWith(
-                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
                                 color: AppColors.textPrimary,
                               ),
                             ),
@@ -185,11 +198,7 @@ class ReportLocationPicker extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.location_on_rounded,
-                  size: 20,
-                  color: accentColor,
-                ),
+                Icon(Icons.location_on_rounded, size: 20, color: accentColor),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -219,8 +228,13 @@ class ReportLocationPicker extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             hintText: 'e.g. Near podium, rows 1-4 (Optional detail)',
-            hintStyle: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            hintStyle: AppTypography.bodySmall.copyWith(
+              color: AppColors.textTertiary,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 10,
+            ),
             filled: true,
             fillColor: AppColors.surfaceContainerLow,
             border: OutlineInputBorder(
@@ -233,4 +247,3 @@ class ReportLocationPicker extends StatelessWidget {
     );
   }
 }
-

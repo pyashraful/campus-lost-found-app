@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/widgets/segmented_toggle.dart';
 import '../../../home/presentation/screens/main_navigation_screen.dart';
 
 /// Log In / Sign Up screen ("Campus Reconnect").
@@ -109,9 +110,10 @@ class _AuthScreenState extends State<AuthScreen> {
                           const SizedBox(height: 40),
                           _buildHeader(),
                           const SizedBox(height: 32),
-                          _AuthModeToggle(
-                            isLogin: _isLogin,
-                            onChanged: _setMode,
+                          SegmentedToggle(
+                            labels: const ['Log In', 'Sign Up'],
+                            selectedIndex: _isLogin ? 0 : 1,
+                            onChanged: (i) => _setMode(i == 0),
                           ),
                           const SizedBox(height: 28),
                           _buildForm(),
@@ -382,95 +384,6 @@ class _BrandBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Segmented "Log In | Sign Up" switch with a sliding white thumb.
-class _AuthModeToggle extends StatelessWidget {
-  final bool isLogin;
-  final ValueChanged<bool> onChanged;
-
-  const _AuthModeToggle({required this.isLogin, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 48,
-      padding: const EdgeInsets.all(4),
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceContainer,
-        borderRadius: AppRadii.radiusXl,
-      ),
-      child: Stack(
-        children: [
-          AnimatedAlign(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
-            alignment: isLogin ? Alignment.centerLeft : Alignment.centerRight,
-            child: FractionallySizedBox(
-              widthFactor: 0.5,
-              heightFactor: 1,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceCard,
-                  borderRadius: AppRadii.radiusLg,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.textPrimary.withValues(alpha: 0.06),
-                      blurRadius: 3,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Row(
-            children: [
-              _segment(
-                'Log In',
-                selected: isLogin,
-                onTap: () => onChanged(true),
-              ),
-              _segment(
-                'Sign Up',
-                selected: !isLogin,
-                onTap: () => onChanged(false),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _segment(
-    String label, {
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: selected,
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Center(
-            child: AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
-              style: AppTypography.labelLarge.copyWith(
-                color: selected
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              ),
-              child: Text(label),
             ),
           ),
         ),

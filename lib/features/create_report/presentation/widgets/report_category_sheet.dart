@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -70,23 +71,26 @@ class ReportCategoryPicker extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   'Select Category',
-                  style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w700),
+                  style: AppTypography.titleLarge.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: kCampusCategories.length,
-                  separatorBuilder: (_, _) => const Divider(
-                    height: 1,
-                    color: AppColors.outlineVariant,
-                  ),
+                  separatorBuilder: (_, _) =>
+                      const Divider(height: 1, color: AppColors.outlineVariant),
                   itemBuilder: (context, index) {
                     final item = kCampusCategories[index];
                     final isSelected = item.name == selectedCategory;
 
                     return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
@@ -98,18 +102,28 @@ class ReportCategoryPicker extends StatelessWidget {
                         child: Icon(
                           item.icon,
                           size: 20,
-                          color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
                         ),
                       ),
                       title: Text(
                         item.name,
                         style: AppTypography.bodyLarge.copyWith(
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                          color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.textPrimary,
                         ),
                       ),
                       trailing: isSelected
-                          ? const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20)
+                          ? const Icon(
+                              Icons.check_circle_rounded,
+                              color: AppColors.primary,
+                              size: 20,
+                            )
                           : null,
                       onTap: () {
                         onCategorySelected(item.name);
@@ -192,4 +206,3 @@ class ReportCategoryPicker extends StatelessWidget {
     );
   }
 }
-
