@@ -991,7 +991,12 @@ class _CreateReportViewState extends State<_CreateReportView> {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: SafeArea(
+          top: false,
+          // heightFactor: 1 keeps the bar as tall as its buttons. Without it,
+          // Center expands to the full height the bottomSheet slot allows and
+          // covers the entire form.
           child: Center(
+            heightFactor: 1,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 540),
               child: Row(

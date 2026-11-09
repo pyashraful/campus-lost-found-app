@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -31,36 +32,43 @@ class ReportTypeSelector extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            // Lost Card Option
-            Expanded(
-              child: _TypeCard(
-                isSelected: isLost,
-                accentColor: AppColors.lostAccent,
-                activeBgColor: AppColors.lostContainer.withValues(alpha: 0.5),
-                icon: Icons.search_rounded,
-                iconBgColor: AppColors.lostContainer,
-                title: 'I Lost Something',
-                subtitle: 'Item you misplaced',
-                onTap: () => onTypeChanged(ItemReportType.lost),
+        // IntrinsicHeight + stretch makes both cards match the taller one,
+        // even when their text wraps onto a different number of lines.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Lost Card Option
+              Expanded(
+                child: _TypeCard(
+                  isSelected: isLost,
+                  accentColor: AppColors.lostAccent,
+                  activeBgColor: AppColors.lostContainer.withValues(alpha: 0.5),
+                  icon: Icons.search_rounded,
+                  iconBgColor: AppColors.lostContainer,
+                  title: 'I Lost Something',
+                  subtitle: 'Item you misplaced',
+                  onTap: () => onTypeChanged(ItemReportType.lost),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            // Found Card Option
-            Expanded(
-              child: _TypeCard(
-                isSelected: isFound,
-                accentColor: AppColors.foundAccent,
-                activeBgColor: AppColors.foundContainer.withValues(alpha: 0.5),
-                icon: Icons.pan_tool_outlined,
-                iconBgColor: AppColors.foundContainer,
-                title: 'I Found Something',
-                subtitle: 'Discovered on campus',
-                onTap: () => onTypeChanged(ItemReportType.found),
+              const SizedBox(width: 12),
+              // Found Card Option
+              Expanded(
+                child: _TypeCard(
+                  isSelected: isFound,
+                  accentColor: AppColors.foundAccent,
+                  activeBgColor: AppColors.foundContainer.withValues(
+                    alpha: 0.5,
+                  ),
+                  icon: Icons.pan_tool_outlined,
+                  iconBgColor: AppColors.foundContainer,
+                  title: 'I Found Something',
+                  subtitle: 'Discovered on campus',
+                  onTap: () => onTypeChanged(ItemReportType.found),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -129,11 +137,7 @@ class _TypeCard extends StatelessWidget {
                       color: iconBgColor,
                       borderRadius: AppRadii.radiusMd,
                     ),
-                    child: Icon(
-                      icon,
-                      size: 20,
-                      color: accentColor,
-                    ),
+                    child: Icon(icon, size: 20, color: accentColor),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -178,4 +182,3 @@ class _TypeCard extends StatelessWidget {
     );
   }
 }
-
