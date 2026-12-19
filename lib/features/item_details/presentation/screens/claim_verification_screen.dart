@@ -29,24 +29,18 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
   late final TextEditingController _locationCorroborationController;
   late final TextEditingController _contactController;
 
-  String? _attachedFileName = 'receipt_jbl_bestbuy.pdf';
-  String? _attachedFileSize = '1.4 MB';
+  String? _attachedFileName;
+  String? _attachedFileSize;
   bool _isSubmitting = false;
   bool _isSubmittedSuccess = false;
 
   @override
   void initState() {
     super.initState();
-    _marksController = TextEditingController(
-      text: "Orange paracord loop on strap hook, faint scratch on 'J'",
-    );
-    _btNameController = TextEditingController(text: "Alex's JBL Flip 6");
-    _locationCorroborationController = TextEditingController(
-      text: 'Left in Room 304 after CS301 lecture, back row near window',
-    );
-    _contactController = TextEditingController(
-      text: 'alex.student@university.edu (ID: #94201)',
-    );
+    _marksController = TextEditingController();
+    _btNameController = TextEditingController();
+    _locationCorroborationController = TextEditingController();
+    _contactController = TextEditingController();
   }
 
   @override
@@ -87,8 +81,13 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
       _isSubmitting = true;
     });
 
-    final proof =
-        '${_marksController.text.trim()} | Device/SN: ${_btNameController.text.trim()} | Lost context: ${_locationCorroborationController.text.trim()} | Attachment: ${_attachedFileName ?? "None"}';
+    // Attachments are not uploaded to the server yet, so they are left out
+    // of the evidence rather than claiming a file the owner cannot see.
+    final proof = [
+      'Identifying marks: ${_marksController.text.trim()}',
+      'Device / serial: ${_btNameController.text.trim()}',
+      'Where it was lost: ${_locationCorroborationController.text.trim()}',
+    ].join('\n');
     final success = await widget.controller.submitClaim(
       proofDescription: proof,
       contactInfo: _contactController.text.trim(),
@@ -139,6 +138,17 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
           ),
         );
         Navigator.pop(context, true);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              widget.controller.claimError ??
+                  'Could not submit your claim. Please try again.',
+            ),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
     }
   }

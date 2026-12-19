@@ -3,44 +3,21 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
-
-class CategoryOption {
-  final String name;
-  final IconData icon;
-
-  const CategoryOption(this.name, this.icon);
-}
-
-const List<CategoryOption> kCampusCategories = [
-  CategoryOption('Electronics', Icons.headphones_outlined),
-  CategoryOption('Wallets & Cards', Icons.credit_card_outlined),
-  CategoryOption('Keys & Access', Icons.vpn_key_outlined),
-  CategoryOption('Bags & Backpacks', Icons.backpack_outlined),
-  CategoryOption('Bottles & Tumblers', Icons.water_drop_outlined),
-  CategoryOption('Documents & IDs', Icons.badge_outlined),
-  CategoryOption('Clothing & Gear', Icons.checkroom_outlined),
-  CategoryOption('Other Items', Icons.category_outlined),
-];
+import '../../../home/data/models/item_category.dart';
 
 class ReportCategoryPicker extends StatelessWidget {
+  final List<String> categories;
   final String selectedCategory;
   final ValueChanged<String> onCategorySelected;
 
   const ReportCategoryPicker({
     super.key,
+    required this.categories,
     required this.selectedCategory,
     required this.onCategorySelected,
   });
 
-  IconData _iconForCategory(String category) {
-    for (final opt in kCampusCategories) {
-      if (opt.name.toLowerCase().contains(category.toLowerCase()) ||
-          category.toLowerCase().contains(opt.name.toLowerCase())) {
-        return opt.icon;
-      }
-    }
-    return Icons.category_outlined;
-  }
+  IconData _iconForCategory(String category) => ItemCategory.iconFor(category);
 
   void _openCategorySheet(BuildContext context) {
     showModalBottomSheet<void>(
@@ -79,12 +56,12 @@ class ReportCategoryPicker extends StatelessWidget {
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: kCampusCategories.length,
+                  itemCount: categories.length,
                   separatorBuilder: (_, _) =>
                       const Divider(height: 1, color: AppColors.outlineVariant),
                   itemBuilder: (context, index) {
-                    final item = kCampusCategories[index];
-                    final isSelected = item.name == selectedCategory;
+                    final name = categories[index];
+                    final isSelected = name == selectedCategory;
 
                     return ListTile(
                       contentPadding: const EdgeInsets.symmetric(
@@ -100,7 +77,7 @@ class ReportCategoryPicker extends StatelessWidget {
                           borderRadius: AppRadii.radiusMd,
                         ),
                         child: Icon(
-                          item.icon,
+                          _iconForCategory(name),
                           size: 20,
                           color: isSelected
                               ? AppColors.primary
@@ -108,7 +85,7 @@ class ReportCategoryPicker extends StatelessWidget {
                         ),
                       ),
                       title: Text(
-                        item.name,
+                        name,
                         style: AppTypography.bodyLarge.copyWith(
                           fontWeight: isSelected
                               ? FontWeight.w600
@@ -126,7 +103,7 @@ class ReportCategoryPicker extends StatelessWidget {
                             )
                           : null,
                       onTap: () {
-                        onCategorySelected(item.name);
+                        onCategorySelected(name);
                         Navigator.pop(context);
                       },
                     );

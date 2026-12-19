@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/widgets/segmented_toggle.dart';
-import '../../../home/presentation/screens/main_navigation_screen.dart';
+import '../auth_controller.dart';
 
 /// Log In / Sign Up screen ("Campus Reconnect").
 ///
-/// There is no auth backend yet: a valid submit simply opens the main app.
+/// Signs in or registers through [AuthController]; the app's auth gate shows
+/// the main app once the session starts.
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
@@ -18,15 +20,20 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _studentIdController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
   bool _isLogin = true;
   bool _obscurePassword = true;
   bool _isSubmitting = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
+    _nameController.dispose();
+    _studentIdController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -34,7 +41,10 @@ class _AuthScreenState extends State<AuthScreen> {
 
   void _setMode(bool isLogin) {
     if (_isLogin == isLogin) return;
-    setState(() => _isLogin = isLogin);
+    setState(() {
+      _isLogin = isLogin;
+      _errorMessage = null;
+    });
     _formKey.currentState?.reset();
   }
 
@@ -42,15 +52,27 @@ class _AuthScreenState extends State<AuthScreen> {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isSubmitting = true);
-    // TODO: replace with a real auth call.
-    await Future<void>.delayed(const Duration(milliseconds: 600));
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+    final auth = context.read<AuthController>();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final ok = _isLogin
+        ? await auth.login(email, password)
+        : await auth.register(
+            name: _nameController.text.trim(),
+            email: email,
+            password: password,
+            studentId: _studentIdController.text.trim(),
+          );
     if (!mounted) return;
-    setState(() => _isSubmitting = false);
-
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
-    );
+    // On success the auth gate swaps this screen for the main app.
+    setState(() {
+      _isSubmitting = false;
+      _errorMessage = ok ? null : auth.error;
+    });
   }
 
   void _forgotPassword() {
@@ -73,9 +95,18 @@ class _AuthScreenState extends State<AuthScreen> {
   String? _validatePassword(String? value) {
     final password = value ?? '';
     if (password.isEmpty) return 'Enter your password';
-    if (!_isLogin && password.length < 6) {
-      return 'Use at least 6 characters';
+    if (!_isLogin) {
+      if (password.length < 8) return 'Use at least 8 characters';
+      if (!RegExp(r'[A-Za-z]').hasMatch(password) ||
+          !RegExp(r'\d').hasMatch(password)) {
+        return 'Include at least one letter and one number';
+      }
     }
+    return null;
+  }
+
+  String? _validateName(String? value) {
+    if ((value?.trim() ?? '').isEmpty) return 'Enter your full name';
     return null;
   }
 
@@ -155,6 +186,39 @@ class _AuthScreenState extends State<AuthScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (!_isLogin) ...[
+            const _FieldLabel('Full Name'),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _nameController,
+              textInputAction: TextInputAction.next,
+              textCapitalization: TextCapitalization.words,
+              autofillHints: const [AutofillHints.name],
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textPrimary,
+              ),
+              decoration: _inputDecoration(
+                hint: 'Your full name',
+                icon: Icons.person_outline_rounded,
+              ),
+              validator: _validateName,
+            ),
+            const SizedBox(height: 20),
+            const _FieldLabel('Student ID (optional)'),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _studentIdController,
+              textInputAction: TextInputAction.next,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textPrimary,
+              ),
+              decoration: _inputDecoration(
+                hint: 'e.g. 2021-1-60-142',
+                icon: Icons.badge_outlined,
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
           const _FieldLabel('Campus Email'),
           const SizedBox(height: 8),
           TextFormField(
@@ -225,6 +289,14 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
             validator: _validatePassword,
           ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              _errorMessage!,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall.copyWith(color: AppColors.error),
+            ),
+          ],
           const SizedBox(height: 32),
           SizedBox(
             height: 48,

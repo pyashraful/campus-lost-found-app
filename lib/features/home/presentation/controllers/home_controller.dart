@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/network/api_exception.dart';
 import '../../data/models/item_category.dart';
 import '../../data/models/report_item.dart';
 import '../../data/repositories/home_repository.dart';
@@ -29,8 +30,13 @@ class HomeController extends ChangeNotifier {
   String _searchQuery = '';
   String get searchQuery => _searchQuery;
 
-  Map<String, int> _counts = {'all': 28, 'lost': 12, 'found': 16};
+  Map<String, int> _counts = {'all': 0, 'lost': 0, 'found': 0};
   Map<String, int> get counts => _counts;
+
+  String? _error;
+
+  /// Why the feed could not be loaded (null when the last load worked).
+  String? get error => _error;
 
   Future<void> loadInitialData() async {
     _isLoading = true;
@@ -40,18 +46,27 @@ class HomeController extends ChangeNotifier {
       _categories = await repository.getCategories();
       _counts = await repository.getReportCounts();
       await _fetchItems();
+    } on ApiException catch (e) {
+      _error = e.message;
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
+  /// Reloads the feed for the current filters, keeping the old list and
+  /// recording [error] if the request fails.
   Future<void> _fetchItems() async {
-    _items = await repository.getReports(
-      type: _selectedType,
-      category: _selectedCategory,
-      searchQuery: _searchQuery,
-    );
+    try {
+      _items = await repository.getReports(
+        type: _selectedType,
+        category: _selectedCategory,
+        searchQuery: _searchQuery,
+      );
+      _error = null;
+    } on ApiException catch (e) {
+      _error = e.message;
+    }
   }
 
   Future<void> setType(ItemReportType? type) async {
@@ -88,7 +103,11 @@ class HomeController extends ChangeNotifier {
 
   Future<void> refresh() async {
     await _fetchItems();
-    _counts = await repository.getReportCounts();
+    try {
+      _counts = await repository.getReportCounts();
+    } on ApiException catch (e) {
+      _error = e.message;
+    }
     notifyListeners();
   }
 

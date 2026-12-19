@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/network/api_exception.dart';
 import '../../../home/data/models/report_item.dart';
 import '../../../home/data/repositories/home_repository.dart';
-import '../../../profile/data/repositories/profile_repository.dart';
 import '../../data/models/item_claim.dart';
 import '../../data/repositories/claims_repository.dart';
 
@@ -10,18 +10,21 @@ import '../../data/repositories/claims_repository.dart';
 class MyReportsController extends ChangeNotifier {
   final HomeRepository homeRepository;
   final ClaimsRepository claimsRepository;
-  final ProfileRepository profileRepository;
 
   MyReportsController({
     required this.homeRepository,
     required this.claimsRepository,
-    required this.profileRepository,
   }) {
     load();
   }
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+
+  String? _error;
+
+  /// Why the last load failed (null when it succeeded).
+  String? get error => _error;
 
   bool _hasLoaded = false;
   bool get hasLoaded => _hasLoaded;
@@ -57,19 +60,32 @@ class MyReportsController extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      final profile = await profileRepository.getProfile();
-      final all = await homeRepository.getReports();
-      _reports = all.where((r) => r.reporterName == profile.name).toList()
-        ..sort((a, b) => b.eventDate.compareTo(a.eventDate));
+      _reports = await homeRepository.getMyReports();
       _claims = await claimsRepository.getMyClaims();
       _hasLoaded = true;
+      _error = null;
+    } on ApiException catch (e) {
+      _error = e.message;
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
-  Future<bool> markResolved(ReportItem report) async {
+  /// Message from the last failed action (resolve / delete / withdraw).
+  String? lastActionError;
+
+  Future<bool> _attempt(Future<bool> Function() action) async {
+    lastActionError = null;
+    try {
+      return await action();
+    } on ApiException catch (e) {
+      lastActionError = e.message;
+      return false;
+    }
+  }
+
+  Future<bool> markResolved(ReportItem report) => _attempt(() async {
     final updated = await homeRepository.updateReportStatus(
       report.id,
       ItemReportStatus.resolved,
@@ -78,23 +94,23 @@ class MyReportsController extends ChangeNotifier {
     _reports = [for (final r in _reports) r.id == report.id ? updated : r];
     notifyListeners();
     return true;
-  }
+  });
 
-  Future<bool> deleteReport(ReportItem report) async {
+  Future<bool> deleteReport(ReportItem report) => _attempt(() async {
     final ok = await homeRepository.deleteReport(report.id);
     if (ok) {
       _reports = _reports.where((r) => r.id != report.id).toList();
       notifyListeners();
     }
     return ok;
-  }
+  });
 
-  Future<bool> withdrawClaim(ItemClaim claim) async {
+  Future<bool> withdrawClaim(ItemClaim claim) => _attempt(() async {
     final ok = await claimsRepository.withdrawClaim(claim.id);
     if (ok) {
       _claims = _claims.where((c) => c.id != claim.id).toList();
       notifyListeners();
     }
     return ok;
-  }
+  });
 }

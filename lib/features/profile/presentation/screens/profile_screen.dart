@@ -7,6 +7,7 @@ import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../../../core/widgets/tab_page_header.dart';
+import '../../../auth/presentation/auth_controller.dart';
 import '../../../auth/presentation/screens/auth_screen.dart';
 import '../../../my_reports/presentation/controllers/my_reports_controller.dart';
 import '../../data/models/user_profile.dart';
@@ -429,7 +430,17 @@ class _LogOutButton extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    // TODO: clear the auth session once a real backend is connected.
+    AuthController? auth;
+    try {
+      auth = context.read<AuthController>();
+    } on ProviderNotFoundException {
+      auth = null; // offline demo mode has no real session
+    }
+    if (auth != null) {
+      // The auth gate shows the login screen once the session ends.
+      await auth.logout();
+      return;
+    }
     Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const AuthScreen()),
       (_) => false,

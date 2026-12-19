@@ -311,6 +311,17 @@ class _CreateReportViewState extends State<_CreateReportView> {
                                 ),
                               );
                               Navigator.pop(context, newReport);
+                            } else if (newReport == null && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    controller.submitError ??
+                                        'Could not publish your report.',
+                                  ),
+                                  backgroundColor: AppColors.error,
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
                             }
                           },
                           style: ElevatedButton.styleFrom(
@@ -561,6 +572,7 @@ class _CreateReportViewState extends State<_CreateReportView> {
 
                   // Category Selector Form Tile
                   ReportCategoryPicker(
+                    categories: controller.categoryNames,
                     selectedCategory: controller.category,
                     onCategorySelected: (cat) => controller.setCategory(cat),
                   ),
@@ -644,6 +656,7 @@ class _CreateReportViewState extends State<_CreateReportView> {
 
                   // Location Picker Form Tile
                   ReportLocationPicker(
+                    locations: controller.locationLabels,
                     selectedLocation: controller.locationName,
                     detailLocationController:
                         controller.detailLocationController,
@@ -719,83 +732,87 @@ class _CreateReportViewState extends State<_CreateReportView> {
                   ),
                   const SizedBox(height: 18),
 
-                  // Private Serial Hint / Secret Identifier Field
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            'Private Serial / Identifier Hint',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceContainer,
-                              borderRadius: AppRadii.radiusSm,
-                            ),
-                            child: Text(
-                              'Private',
+                  // Private hint, reward and contact are not stored by the backend,
+                  // so they are only offered in the offline demo.
+                  if (controller.showLocalOnlyFields) ...[
+                    // Private Serial Hint / Secret Identifier Field
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              'Private Serial / Identifier Hint',
                               style: AppTypography.labelSmall.copyWith(
-                                color: AppColors.textSecondary,
-                                fontSize: 10,
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceContainer,
+                                borderRadius: AppRadii.radiusSm,
+                              ),
+                              child: Text(
+                                'Private',
+                                style: AppTypography.labelSmall.copyWith(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        TextFormField(
+                          controller: controller.serialHintController,
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(
+                              Icons.key_outlined,
+                              size: 20,
+                              color: AppColors.textSecondary,
+                            ),
+                            hintText:
+                                'e.g. Serial ending in 8842, or passcode hint',
+                            hintStyle: AppTypography.bodyMedium.copyWith(
+                              color: AppColors.textTertiary,
+                            ),
+                            filled: true,
+                            fillColor: AppColors.surfaceCard,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: AppRadii.radiusLg,
+                              borderSide: const BorderSide(
+                                color: AppColors.outline,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: AppRadii.radiusLg,
+                              borderSide: const BorderSide(
+                                color: AppColors.primary,
+                                width: 1.5,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: controller.serialHintController,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textPrimary,
                         ),
-                        decoration: InputDecoration(
-                          prefixIcon: const Icon(
-                            Icons.key_outlined,
-                            size: 20,
-                            color: AppColors.textSecondary,
-                          ),
-                          hintText:
-                              'e.g. Serial ending in 8842, or passcode hint',
-                          hintStyle: AppTypography.bodyMedium.copyWith(
-                            color: AppColors.textTertiary,
-                          ),
-                          filled: true,
-                          fillColor: AppColors.surfaceCard,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(
-                              color: AppColors.outline,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
-                              width: 1.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                  ],
 
                   // Reward Option (Lost Items only)
-                  if (isLost) ...[
+                  if (isLost && controller.showLocalOnlyFields) ...[
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -867,58 +884,60 @@ class _CreateReportViewState extends State<_CreateReportView> {
                     const SizedBox(height: 18),
                   ],
 
-                  // Reporter Campus Contact
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Your Campus Contact Info',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
+                  if (controller.showLocalOnlyFields) ...[
+                    // Reporter Campus Contact
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Your Campus Contact Info',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: controller.reporterContactController,
-                        keyboardType: TextInputType.emailAddress,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
-                        decoration: InputDecoration(
-                          prefixIcon: const Icon(
-                            Icons.badge_outlined,
-                            size: 20,
-                            color: AppColors.textSecondary,
+                        const SizedBox(height: 6),
+                        TextFormField(
+                          controller: controller.reporterContactController,
+                          keyboardType: TextInputType.emailAddress,
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textPrimary,
                           ),
-                          hintText: 'student@university.edu or phone',
-                          hintStyle: AppTypography.bodyMedium.copyWith(
-                            color: AppColors.textTertiary,
-                          ),
-                          filled: true,
-                          fillColor: AppColors.surfaceCard,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(
-                              color: AppColors.outline,
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(
+                              Icons.badge_outlined,
+                              size: 20,
+                              color: AppColors.textSecondary,
+                            ),
+                            hintText: 'student@university.edu or phone',
+                            hintStyle: AppTypography.bodyMedium.copyWith(
+                              color: AppColors.textTertiary,
+                            ),
+                            filled: true,
+                            fillColor: AppColors.surfaceCard,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: AppRadii.radiusLg,
+                              borderSide: const BorderSide(
+                                color: AppColors.outline,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: AppRadii.radiusLg,
+                              borderSide: const BorderSide(
+                                color: AppColors.primary,
+                                width: 1.5,
+                              ),
                             ),
                           ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: AppRadii.radiusLg,
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
-                              width: 1.5,
-                            ),
-                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                  ],
 
                   // Photos upload section
                   ReportPhotoUploader(

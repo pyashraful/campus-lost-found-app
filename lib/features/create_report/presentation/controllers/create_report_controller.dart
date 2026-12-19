@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/network/api_exception.dart';
+import '../../../home/data/models/item_category.dart';
+import '../../../home/data/models/item_location.dart';
 import '../../../home/data/models/report_item.dart';
 import '../../../home/data/repositories/home_repository.dart';
+import '../../../home/data/repositories/mock_home_repository.dart';
 
 class CreateReportController extends ChangeNotifier {
   final HomeRepository repository;
@@ -10,47 +14,43 @@ class CreateReportController extends ChangeNotifier {
     required this.repository,
     ItemReportType initialType = ItemReportType.lost,
   }) : _reportType = initialType {
-    _titleController = TextEditingController(text: 'Black JBL Flip 6 Speaker');
-    _detailLocationController = TextEditingController(
-      text: 'Near podium, rows 1-4',
-    );
-    _descriptionController = TextEditingController(
-      text: 'Found on desk in back row with small scuff mark on passive radiator.',
-    );
-    _serialHintController = TextEditingController(text: 'SN ends with -8842');
-    _rewardController = TextEditingController(text: '20');
-    _reporterContactController = TextEditingController(
-      text: 'ashraful@university.edu',
-    );
+    _loadOptions();
   }
 
-  late final TextEditingController _titleController;
-  TextEditingController get titleController => _titleController;
+  final TextEditingController titleController = TextEditingController();
+  final TextEditingController detailLocationController =
+      TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
 
-  late final TextEditingController _detailLocationController;
-  TextEditingController get detailLocationController =>
-      _detailLocationController;
+  // The private hint, reward and contact fields have no home in the backend;
+  // they are only kept for the offline demo (see [showLocalOnlyFields]).
+  final TextEditingController serialHintController = TextEditingController();
+  final TextEditingController rewardController = TextEditingController();
+  final TextEditingController reporterContactController =
+      TextEditingController();
 
-  late final TextEditingController _descriptionController;
-  TextEditingController get descriptionController => _descriptionController;
+  /// Whether the form offers fields the server cannot store.
+  bool get showLocalOnlyFields => repository is MockHomeRepository;
 
-  late final TextEditingController _serialHintController;
-  TextEditingController get serialHintController => _serialHintController;
+  List<ItemCategory> _categories = [];
+  List<ItemLocation> _locations = [];
 
-  late final TextEditingController _rewardController;
-  TextEditingController get rewardController => _rewardController;
+  List<String> get categoryNames => [for (final c in _categories) c.name];
+  List<String> get locationLabels => [for (final l in _locations) l.label];
 
-  late final TextEditingController _reporterContactController;
-  TextEditingController get reporterContactController =>
-      _reporterContactController;
+  bool _isLoadingOptions = true;
+  bool get isLoadingOptions => _isLoadingOptions;
+
+  String? _optionsError;
+  String? get optionsError => _optionsError;
 
   ItemReportType _reportType;
   ItemReportType get reportType => _reportType;
 
-  String _category = 'Electronics';
+  String _category = '';
   String get category => _category;
 
-  String _locationName = 'Academic Building 2 - Lecture Hall A';
+  String _locationName = '';
   String get locationName => _locationName;
 
   DateTime _eventDate = DateTime.now();
@@ -62,13 +62,30 @@ class CreateReportController extends ChangeNotifier {
   bool _hasReward = false;
   bool get hasReward => _hasReward;
 
-  final List<String> _photos = [
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAuBaEOPGrznlCEzbQjbj9m_UzqltBizk8nAciPRnB5i-ZJrhy-zE2_CxgC4F2MBGx-BJqR9Yo5xL_X6pni1Xoo9mV1iq6rmOS4q8tdpPqxHMKdqToW8qokyfiVsgY0-AvvMKKtZY-pFgPJwJP98iLEV3t-IsGY8HOzJblpJYWO9bd17FqsgEbf22Li74wSCIZnrf-XW_eKmdtsG8d6s3G5GoieZJkXR4HfxL5vb03dwIk1caYN0vKW',
-  ];
+  final List<String> _photos = [];
   List<String> get photos => List.unmodifiable(_photos);
 
   bool _isSubmitting = false;
   bool get isSubmitting => _isSubmitting;
+
+  String? _submitError;
+  String? get submitError => _submitError;
+
+  Future<void> _loadOptions() async {
+    try {
+      final categories = await repository.getCategories();
+      _categories = categories.where((c) => c.id != null).toList();
+      _locations = await repository.getLocations();
+      if (_categories.isNotEmpty) _category = _categories.first.name;
+      if (_locations.isNotEmpty) _locationName = _locations.first.label;
+      _optionsError = null;
+    } on ApiException catch (e) {
+      _optionsError = e.message;
+    } finally {
+      _isLoadingOptions = false;
+      notifyListeners();
+    }
+  }
 
   void setReportType(ItemReportType type) {
     if (_reportType == type) return;
@@ -84,7 +101,7 @@ class CreateReportController extends ChangeNotifier {
   void setLocation(String locationName, {String? detail}) {
     _locationName = locationName;
     if (detail != null) {
-      _detailLocationController.text = detail;
+      detailLocationController.text = detail;
     }
     notifyListeners();
   }
@@ -116,9 +133,26 @@ class CreateReportController extends ChangeNotifier {
     }
   }
 
+  /// Returns the created report, or null (see [submitError]) if the form is
+  /// incomplete or the server rejected it.
   Future<ReportItem?> submitReport() async {
-    final title = _titleController.text.trim();
-    if (title.isEmpty) {
+    _submitError = null;
+    final title = titleController.text.trim();
+    final description = descriptionController.text.trim();
+    if (title.length < 3) {
+      _submitError = 'Enter a title of at least 3 characters.';
+    } else if (description.isEmpty) {
+      _submitError = 'Add a short description.';
+    }
+    final category = _categories.where((c) => c.name == _category).firstOrNull;
+    final location = _locations
+        .where((l) => l.label == _locationName)
+        .firstOrNull;
+    if (_submitError == null && (category == null || location == null)) {
+      _submitError = _optionsError ?? 'Choose a category and a location.';
+    }
+    if (_submitError != null) {
+      notifyListeners();
       return null;
     }
 
@@ -126,28 +160,31 @@ class CreateReportController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final newItem = ReportItem(
+      final isFound = _reportType == ItemReportType.found;
+      final detail = detailLocationController.text.trim();
+      final item = ReportItem(
         id: 'rep-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
         type: _reportType,
         title: title,
-        categoryName: _category,
-        description: _descriptionController.text.trim().isNotEmpty
-            ? _descriptionController.text.trim()
-            : null,
-        locationName: _locationName,
-        locationDetail: _detailLocationController.text.trim().isNotEmpty
-            ? _detailLocationController.text.trim()
-            : null,
+        categoryName: category!.name,
+        categoryId: category.id,
+        description: description,
+        locationName: location!.building,
+        locationDetail: detail.isNotEmpty ? detail : location.area,
+        locationId: location.id,
         eventDate: _eventDate,
         status: ItemReportStatus.open,
         hasReward: _hasReward,
         imageUrl: _photos.isNotEmpty ? _photos.first : null,
-        custodyLocation: _reportType == ItemReportType.found
+        custodyType: isFound
+            ? (_custodyStatus == 'security' ? 'WITH_SECURITY' : 'WITH_FINDER')
+            : null,
+        custodyLocation: isFound
             ? (_custodyStatus == 'security'
                   ? 'Campus Security / Information Desk'
                   : 'Held with Finder')
             : null,
-        custodyNote: _reportType == ItemReportType.found
+        custodyNote: isFound
             ? (_custodyStatus == 'security'
                   ? 'Surrendered to official desk (Library / Union)'
                   : 'Kept safely for verified campus handover')
@@ -156,17 +193,18 @@ class CreateReportController extends ChangeNotifier {
         reporterRole: 'Student',
         reporterDepartment: 'Computer Science · Class of 2025',
         attributes: {
-          if (_serialHintController.text.trim().isNotEmpty)
-            'Private Hint': _serialHintController.text.trim(),
-          if (_reporterContactController.text.trim().isNotEmpty)
-            'Contact': _reporterContactController.text.trim(),
-          if (_hasReward && _rewardController.text.trim().isNotEmpty)
-            'Reward': '\$${_rewardController.text.trim()}',
+          if (serialHintController.text.trim().isNotEmpty)
+            'Private Hint': serialHintController.text.trim(),
+          if (reporterContactController.text.trim().isNotEmpty)
+            'Contact': reporterContactController.text.trim(),
+          if (_hasReward && rewardController.text.trim().isNotEmpty)
+            'Reward': '\$${rewardController.text.trim()}',
         },
       );
-
-      final created = await repository.createReport(newItem);
-      return created;
+      return await repository.createReport(item);
+    } on ApiException catch (e) {
+      _submitError = e.message;
+      return null;
     } finally {
       _isSubmitting = false;
       notifyListeners();
@@ -175,12 +213,12 @@ class CreateReportController extends ChangeNotifier {
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _detailLocationController.dispose();
-    _descriptionController.dispose();
-    _serialHintController.dispose();
-    _rewardController.dispose();
-    _reporterContactController.dispose();
+    titleController.dispose();
+    detailLocationController.dispose();
+    descriptionController.dispose();
+    serialHintController.dispose();
+    rewardController.dispose();
+    reporterContactController.dispose();
     super.dispose();
   }
 }

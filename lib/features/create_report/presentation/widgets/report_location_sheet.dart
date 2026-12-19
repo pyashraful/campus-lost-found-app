@@ -5,18 +5,8 @@ import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/widgets/status_pill.dart';
 
-const List<String> kCampusLocations = [
-  'Academic Building 2 - Lecture Hall A',
-  'Academic Building 1 - Computer Labs',
-  'Main Library - 2nd Floor Study Cubicles',
-  'Student Center & Dining Hall',
-  'Science & Engineering Complex',
-  'Sports Arena & Gymnasium',
-  'Central Campus Quad / Green',
-  'Campus Security Office Desk',
-];
-
 class ReportLocationPicker extends StatelessWidget {
+  final List<String> locations;
   final String selectedLocation;
   final TextEditingController detailLocationController;
   final ItemReportType reportType;
@@ -24,6 +14,7 @@ class ReportLocationPicker extends StatelessWidget {
 
   const ReportLocationPicker({
     super.key,
+    required this.locations,
     required this.selectedLocation,
     required this.detailLocationController,
     required this.reportType,
@@ -84,13 +75,13 @@ class ReportLocationPicker extends StatelessWidget {
                     Expanded(
                       child: ListView.separated(
                         controller: scrollController,
-                        itemCount: kCampusLocations.length,
+                        itemCount: locations.length,
                         separatorBuilder: (_, _) => const Divider(
                           height: 1,
                           color: AppColors.outlineVariant,
                         ),
                         itemBuilder: (context, index) {
-                          final loc = kCampusLocations[index];
+                          final loc = locations[index];
                           final isSelected = loc == selectedLocation;
 
                           return ListTile(

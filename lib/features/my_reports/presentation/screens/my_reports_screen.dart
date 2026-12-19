@@ -80,6 +80,22 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   }
 
   List<Widget> _buildList(MyReportsController controller, double bottomInset) {
+    if (!controller.hasLoaded &&
+        controller.error != null &&
+        !controller.isLoading) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _EmptyState(
+            icon: Icons.cloud_off_rounded,
+            title: "Couldn't load your activity",
+            message: controller.error!,
+            actionLabel: 'Try again',
+            onAction: controller.load,
+          ),
+        ),
+      ];
+    }
     if (!controller.hasLoaded) {
       return const [
         SliverFillRemaining(
@@ -171,7 +187,12 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
         await _openDetails(report);
       case MyReportAction.markResolved:
         final ok = await controller.markResolved(report);
-        _afterChange(ok, ok ? 'Marked as resolved' : 'Could not update report');
+        _afterChange(
+          ok,
+          ok
+              ? 'Marked as resolved'
+              : (controller.lastActionError ?? 'Could not update report'),
+        );
       case MyReportAction.delete:
         final confirmed = await _confirm(
           title: 'Delete this report?',
@@ -181,7 +202,12 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
         );
         if (!confirmed) return;
         final ok = await controller.deleteReport(report);
-        _afterChange(ok, ok ? 'Report deleted' : 'Could not delete report');
+        _afterChange(
+          ok,
+          ok
+              ? 'Report deleted'
+              : (controller.lastActionError ?? 'Could not delete report'),
+        );
     }
   }
 
@@ -193,8 +219,14 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
       confirmLabel: 'Withdraw',
     );
     if (!confirmed || !mounted) return;
-    final ok = await context.read<MyReportsController>().withdrawClaim(claim);
-    _afterChange(ok, ok ? 'Claim withdrawn' : 'Could not withdraw claim');
+    final controller = context.read<MyReportsController>();
+    final ok = await controller.withdrawClaim(claim);
+    _afterChange(
+      ok,
+      ok
+          ? 'Claim withdrawn'
+          : (controller.lastActionError ?? 'Could not withdraw claim'),
+    );
   }
 
   /// Shows feedback and refreshes the public feed so it reflects the change.

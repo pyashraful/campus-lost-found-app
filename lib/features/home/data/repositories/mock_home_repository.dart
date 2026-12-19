@@ -1,4 +1,5 @@
 import '../models/item_category.dart';
+import '../models/item_location.dart';
 import '../models/report_item.dart';
 import 'home_repository.dart';
 
@@ -207,6 +208,31 @@ class MockHomeRepository implements HomeRepository {
   @override
   Future<List<ItemCategory>> getCategories() async {
     return ItemCategory.defaultCategories;
+  }
+
+  @override
+  Future<List<ItemLocation>> getLocations() async {
+    const names = [
+      'Academic Building 2 - Lecture Hall A',
+      'Academic Building 1 - Computer Labs',
+      'Main Library - 2nd Floor Study Cubicles',
+      'Student Center & Dining Hall',
+      'Science & Engineering Complex',
+      'Sports Arena & Gymnasium',
+      'Central Campus Quad / Green',
+      'Campus Security Office Desk',
+    ];
+    return [
+      for (var i = 0; i < names.length; i++)
+        ItemLocation(id: i + 1, building: names[i]),
+    ];
+  }
+
+  @override
+  Future<List<ReportItem>> getMyReports() async {
+    // The demo user (see MockProfileRepository) owns these reports.
+    return _items.where((r) => r.reporterName == 'Ashraful M.').toList()
+      ..sort((a, b) => b.eventDate.compareTo(a.eventDate));
   }
 
   @override

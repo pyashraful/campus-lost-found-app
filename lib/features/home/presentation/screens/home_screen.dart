@@ -128,6 +128,11 @@ class HomeScreen extends StatelessWidget {
                     child: CircularProgressIndicator(color: AppColors.primary),
                   ),
                 )
+              else if (controller.items.isEmpty && controller.error != null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _buildErrorState(controller),
+                )
               else if (controller.items.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
@@ -178,6 +183,49 @@ class HomeScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildErrorState(HomeController controller) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.cloud_off_rounded,
+              size: 40,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              "Couldn't load items",
+              style: AppTypography.titleLarge.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              controller.error!,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: controller.loadInitialData,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: const StadiumBorder(),
+              ),
+              child: const Text(
+                'Try again',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

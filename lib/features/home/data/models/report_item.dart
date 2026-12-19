@@ -26,6 +26,11 @@ class ReportItem {
   final bool isClaimed;
   final bool isBookmarked;
 
+  /// Backend ids / enum, used when creating a report.
+  final int? categoryId;
+  final int? locationId;
+  final String? custodyType;
+
   const ReportItem({
     required this.id,
     required this.type,
@@ -49,6 +54,9 @@ class ReportItem {
     this.attributes,
     this.isClaimed = false,
     this.isBookmarked = false,
+    this.categoryId,
+    this.locationId,
+    this.custodyType,
   });
 
   ReportItem copyWith({
@@ -74,6 +82,9 @@ class ReportItem {
     Map<String, String>? attributes,
     bool? isClaimed,
     bool? isBookmarked,
+    int? categoryId,
+    int? locationId,
+    String? custodyType,
   }) {
     return ReportItem(
       id: id ?? this.id,
@@ -98,7 +109,59 @@ class ReportItem {
       attributes: attributes ?? this.attributes,
       isClaimed: isClaimed ?? this.isClaimed,
       isBookmarked: isBookmarked ?? this.isBookmarked,
+      categoryId: categoryId ?? this.categoryId,
+      locationId: locationId ?? this.locationId,
+      custodyType: custodyType ?? this.custodyType,
     );
+  }
+
+  /// Builds an item from the backend's `ReportPublic` / `ReportOwner` JSON.
+  ///
+  /// [resolveMedia] turns the server-relative `image_url` into a full URL.
+  factory ReportItem.fromApi(
+    Map<String, dynamic> json, {
+    String? Function(String?)? resolveMedia,
+    bool isClaimed = false,
+    bool isBookmarked = false,
+  }) {
+    final category = json['category'] as Map<String, dynamic>?;
+    final location = json['location'] as Map<String, dynamic>?;
+    final custody = json['custody_type'] as String?;
+    final imageUrl = json['image_url'] as String?;
+    return ReportItem(
+      id: json['id'].toString(),
+      type: json['type'] == 'LOST' ? ItemReportType.lost : ItemReportType.found,
+      title: json['title'] as String? ?? 'Untitled item',
+      categoryName: category?['name'] as String? ?? 'Other',
+      categoryId: category?['id'] as int?,
+      description: json['description'] as String?,
+      locationName: location?['building'] as String? ?? 'Campus',
+      locationDetail: location?['area'] as String?,
+      locationId: location?['id'] as int?,
+      eventDate:
+          DateTime.tryParse(json['event_date']?.toString() ?? '') ??
+          DateTime.now(),
+      status: _parseStatus(json['status']?.toString()),
+      imageUrl: resolveMedia != null ? resolveMedia(imageUrl) : imageUrl,
+      reporterName: json['reporter_display_name'] as String?,
+      custodyType: custody,
+      custodyLocation: _custodyLabel(custody),
+      isClaimed: isClaimed,
+      isBookmarked: isBookmarked,
+    );
+  }
+
+  static String? _custodyLabel(String? custody) {
+    switch (custody) {
+      case 'WITH_FINDER':
+        return 'Held by the finder';
+      case 'HANDED_TO_STAFF':
+        return 'Handed to campus staff';
+      case 'WITH_SECURITY':
+        return 'With Campus Security';
+      default:
+        return null;
+    }
   }
 
   factory ReportItem.fromJson(Map<String, dynamic> json) {
