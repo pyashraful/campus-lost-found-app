@@ -718,13 +718,17 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Recovery Timeline',
-                              style: AppTypography.titleMedium.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                            Flexible(
+                              child: Text(
+                                'Recovery Timeline',
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.titleMedium.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -855,7 +859,11 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         child: SafeArea(
+          // heightFactor: 1 keeps the bar as tall as its buttons. Without it,
+          // Center fills the whole height the bottomSheet slot allows and an
+          // opaque bar hides the entire form behind two buttons.
           child: Center(
+            heightFactor: 1,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 540),
               child: Column(

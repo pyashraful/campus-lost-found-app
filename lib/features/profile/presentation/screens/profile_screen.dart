@@ -54,7 +54,7 @@ class ProfileScreen extends StatelessWidget {
                       const _LogOutButton(),
                       const SizedBox(height: 16),
                       Text(
-                        'Campus Reconnect · v1.0.2',
+                        'Campus Reconnect · v1.0.3',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textTertiary,
@@ -372,7 +372,7 @@ class _SupportSection extends StatelessWidget {
           onTap: () => showAboutDialog(
             context: context,
             applicationName: 'Campus Reconnect',
-            applicationVersion: '1.0.2',
+            applicationVersion: '1.0.3',
             applicationLegalese: 'Official campus lost & found network',
           ),
         ),

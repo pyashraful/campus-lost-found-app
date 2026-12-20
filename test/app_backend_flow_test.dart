@@ -199,6 +199,36 @@ void main() {
     expect(find.text('Claim Verification'), findsNothing);
   });
 
+  testWidgets('claim form on a phone-sized screen with a lost item + photo', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(716, 1600);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    // The test font is much wider than real fonts; ignore its overflow noise
+    // and assert on what matters: the bar must not cover the form.
+    final prev = FlutterError.onError;
+    FlutterError.onError = (d) {
+      if (!d.exceptionAsString().contains('overflowed')) prev?.call(d);
+    };
+    addTearDown(() => FlutterError.onError = prev);
+    await openClaimForm(tester);
+    // The submit bar must sit at the bottom edge, not cover the form.
+    expect(
+      tester.getTopLeft(find.text('Submit Ownership Claim')).dy,
+      greaterThan(650),
+    );
+    expect(
+      tester
+          .getTopLeft(find.textContaining('Unique marks', findRichText: true))
+          .dy,
+      lessThan(650),
+    );
+    expect(find.text('Submit Ownership Claim'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(4));
+    expect(find.text('Black leather wallet'), findsWidgets);
+  });
+
   testWidgets('profile shows the server connection status', (tester) async {
     SharedPreferences.setMockInitialValues({'auth_token': 'tok'});
     await tester.pumpWidget(CampusLostFoundApp(apiClient: _fakeServer([])));
