@@ -9,6 +9,7 @@ import '../../../item_details/presentation/screens/item_details_screen.dart';
 import '../../data/models/report_item.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/category_chip_selector.dart';
+import '../../data/models/home_filters.dart';
 import '../widgets/filter_bottom_sheet.dart';
 import '../widgets/report_card.dart';
 import '../widgets/search_filter_bar.dart';
@@ -53,16 +54,9 @@ class HomeScreen extends StatelessWidget {
                         onFilterTap: () {
                           FilterBottomSheet.show(
                             context,
-                            onApply: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Filters applied successfully.',
-                                  ),
-                                  duration: Duration(seconds: 1),
-                                ),
-                              );
-                            },
+                            initial: controller.filters,
+                            buildings: controller.buildings,
+                            onApply: controller.setFilters,
                           );
                         },
                       ),
@@ -268,6 +262,7 @@ class HomeScreen extends StatelessWidget {
                 controller.setSearchQuery('');
                 controller.setCategory('All');
                 controller.setType(null);
+                controller.setFilters(const HomeFilters());
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
