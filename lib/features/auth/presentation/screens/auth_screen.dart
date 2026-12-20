@@ -165,6 +165,18 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget _buildHeader() {
     return Column(
       children: [
+        Semantics(
+          label: 'Campus Lost & Found logo',
+          image: true,
+          child: Image.asset(
+            'assets/branding/logo_icon.png',
+            width: 88,
+            height: 88,
+            cacheWidth: 264,
+            filterQuality: FilterQuality.medium,
+          ),
+        ),
+        const SizedBox(height: 16),
         Text(
           'Campus Reconnect',
           textAlign: TextAlign.center,
