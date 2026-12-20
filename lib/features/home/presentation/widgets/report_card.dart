@@ -83,7 +83,7 @@ class ReportCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            AppFormatters.formatRelativeTime(item.eventDate),
+                            AppFormatters.formatRelativeTime(item.postedAt),
                             style: AppTypography.labelSmall.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w500,
@@ -351,23 +351,19 @@ class ReportCard extends StatelessWidget {
   }
 
   Widget _buildActionButton(BuildContext context) {
-    if (item.status == ItemReportStatus.matched) {
+    // Everything that used to open a demo-only sheet now opens the real
+    // details screen, where claiming and reviewing actually talk to the server.
+    final open = onActionTap ?? onTap;
+    if (item.isMine || item.status == ItemReportStatus.matched) {
       return TextButton(
-        onPressed:
-            onActionTap ??
-            () {
-              _showDetailDialog(
-                context,
-                'Handover Receipt #CS-8921\nCustodian: Campus Security Office',
-              );
-            },
+        onPressed: open,
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: Text(
-          'View Receipt',
+          item.isMine ? 'Your report' : 'View details',
           style: AppTypography.labelMedium.copyWith(
             color: AppColors.primary,
             fontWeight: FontWeight.w700,
@@ -379,15 +375,7 @@ class ReportCard extends StatelessWidget {
     final isFound = item.type == ItemReportType.found;
 
     return ElevatedButton(
-      onPressed:
-          onActionTap ??
-          () {
-            if (isFound) {
-              _showClaimModal(context);
-            } else {
-              _showTipModal(context);
-            }
-          },
+      onPressed: open,
       style: ElevatedButton.styleFrom(
         backgroundColor: isFound
             ? AppColors.primary
@@ -405,182 +393,6 @@ class ReportCard extends StatelessWidget {
           color: isFound ? Colors.white : AppColors.textPrimary,
           fontWeight: FontWeight.w700,
         ),
-      ),
-    );
-  }
-
-  void _showClaimModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: AppRadii.radiusTopSheet,
-      ),
-      backgroundColor: AppColors.surfaceCard,
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.verified_user_outlined,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Claim Ownership Verification',
-                      style: AppTypography.titleLarge.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Item: ${item.title}',
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryContainer.withValues(alpha: 0.5),
-                    borderRadius: AppRadii.radiusMd,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.lock_outline,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Only the campus reviewer can see your claim details.',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.onPrimaryContainer,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Claim request submitted for "${item.title}"',
-                          ),
-                          backgroundColor: AppColors.foundAccent,
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Text(
-                      'Submit Ownership Claim',
-                      style: AppTypography.labelLarge.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  void _showTipModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: AppRadii.radiusTopSheet,
-      ),
-      backgroundColor: AppColors.surfaceCard,
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Notify Owner of Found Item',
-                  style: AppTypography.titleLarge.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Help Alex recover: ${item.title}',
-                  style: AppTypography.bodyMedium,
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Notification sent to verified owner!'),
-                          backgroundColor: AppColors.success,
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Text(
-                      'Send Quick Tip to Owner',
-                      style: AppTypography.labelLarge.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  void _showDetailDialog(BuildContext context, String message) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: AppRadii.radiusXl),
-        title: Text('Custody Receipt', style: AppTypography.titleLarge),
-        content: Text(message, style: AppTypography.bodyMedium),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
       ),
     );
   }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:campus_lost_found/app.dart';
 
 void main() {
+  _routeTests();
   testWidgets('Campus Lost & Found home screen smoke test', (
     WidgetTester tester,
   ) async {
@@ -31,8 +33,12 @@ void main() {
   testWidgets('App opens on the auth screen and toggles to Sign Up', (
     WidgetTester tester,
   ) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const CampusLostFoundApp());
-    await tester.pump();
+    // Opening the local store and finding no saved session is async.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
 
     expect(find.text('Campus Reconnect'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);
@@ -97,4 +103,38 @@ Future<void> _settleMockDelays(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 200));
   }
+}
+
+void _routeTests() {
+  // Regression: screens pushed on top of the app (report form, item details)
+  // must still see the repositories and controllers.
+  for (final option in ['I Lost an Item', 'I Found an Item']) {
+    testWidgets('"$option" opens the report form', (tester) async {
+      await tester.pumpWidget(const CampusLostFoundApp(showAuth: false));
+      await _settleMockDelays(tester);
+
+      await tester.tap(find.text('Report Item'));
+      await _settleMockDelays(tester);
+      await tester.tap(find.text(option));
+      await _settleMockDelays(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Category'), findsWidgets);
+      expect(find.text('Item Title'), findsWidgets);
+    });
+  }
+
+  testWidgets('Item details open from a feed card', (tester) async {
+    await tester.pumpWidget(const CampusLostFoundApp(showAuth: false));
+    await _settleMockDelays(tester);
+
+    final card = find.text('Black JBL Flip 6 Bluetooth Speaker').first;
+    await tester.ensureVisible(card);
+    await tester.pump();
+    await tester.tap(card);
+    await _settleMockDelays(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('This is mine, claim it'), findsOneWidget);
+  });
 }

@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../../notifications/presentation/notifications_controller.dart';
+import '../../../notifications/presentation/notifications_screen.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -27,18 +31,21 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final unread = context.watch<NotificationsController>().unread;
     return Scaffold(
       extendBody: true,
-      appBar: _currentIndex == 0 ? const HomeTopBar() : null,
+      appBar: _currentIndex == 0
+          ? HomeTopBar(
+              onNotificationTap: () => _selectTab(2),
+              onProfileTap: () => _selectTab(3),
+            )
+          : null,
       body: IndexedStack(
         index: _currentIndex,
         children: [
           HomeScreen(controller: widget.homeController),
           MyReportsScreen(onCreateReport: () => _showReportItemFlow(context)),
-          _buildPlaceholderScreen(
-            'Campus Alerts',
-            Icons.notifications_outlined,
-          ),
+          const NotificationsScreen(),
           ProfileScreen(onOpenMyReports: () => _selectTab(1)),
         ],
       ),
@@ -105,46 +112,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 label: 'My Reports',
               ),
               NavigationDestination(
-                icon: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const Icon(Icons.notifications_none_rounded),
-                    Positioned(
-                      top: -1,
-                      right: -3,
-                      child: Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: AppColors.lostAccent,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.2),
-                        ),
-                      ),
-                    ),
-                  ],
+                icon: _AlertsIcon(
+                  icon: Icons.notifications_none_rounded,
+                  unread: unread,
                 ),
-                selectedIcon: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const Icon(
-                      Icons.notifications_rounded,
-                      color: AppColors.primary,
-                    ),
-                    Positioned(
-                      top: -1,
-                      right: -3,
-                      child: Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: AppColors.lostAccent,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.2),
-                        ),
-                      ),
-                    ),
-                  ],
+                selectedIcon: _AlertsIcon(
+                  icon: Icons.notifications_rounded,
+                  color: AppColors.primary,
+                  unread: unread,
                 ),
                 label: 'Alerts',
               ),
@@ -169,41 +144,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     if ((index == 1 || index == 3) && index != _currentIndex) {
       context.read<MyReportsController>().load();
     }
+    if (index == 2 && index != _currentIndex) {
+      context.read<NotificationsController>().load(quiet: true);
+    }
     setState(() => _currentIndex = index);
-  }
-
-  Widget _buildPlaceholderScreen(String title, IconData icon) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 40, color: AppColors.primary),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: AppTypography.headlineMedium.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'This screen will be connected in the next step.',
-              textAlign: TextAlign.center,
-              style: AppTypography.bodySmall,
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   void _showReportItemFlow(BuildContext context) {
@@ -327,6 +271,25 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Bell icon with a real unread count (hidden when there is nothing new).
+class _AlertsIcon extends StatelessWidget {
+  final IconData icon;
+  final Color? color;
+  final int unread;
+
+  const _AlertsIcon({required this.icon, required this.unread, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Badge(
+      isLabelVisible: unread > 0,
+      label: Text(unread > 99 ? '99+' : '$unread'),
+      backgroundColor: AppColors.lostAccent,
+      child: Icon(icon, color: color),
     );
   }
 }

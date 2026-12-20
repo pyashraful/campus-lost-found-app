@@ -83,6 +83,16 @@ class ClaimTile extends StatelessWidget {
               else ...[
                 _ClaimProgress(step: claim.progressStep),
                 if (claim.status == ClaimStatus.approved &&
+                    (claim.reviewerNote ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  _Notice(
+                    icon: Icons.storefront_outlined,
+                    color: AppColors.onPrimaryContainer,
+                    background: AppColors.primaryContainer,
+                    title: 'Pickup instructions',
+                    body: claim.reviewerNote!,
+                  ),
+                ] else if (claim.status == ClaimStatus.approved &&
                     claim.handoverLocation != null) ...[
                   const SizedBox(height: 14),
                   _Notice(

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g transform="translate(512 512) scale(0.80) translate(-516 -516)" fill="#000" stroke="none">
+    <circle cx="440" cy="440" r="252" fill="none" stroke="#000" stroke-width="62"/>
+    <line x1="628" y1="628" x2="818" y2="818" stroke="#000" stroke-width="86" stroke-linecap="round"/>
+    <g transform="translate(440 440) scale(1.16) translate(-440 -447)"><path fill-rule="evenodd" d="M440 585 C440 585 340 492 340 410 A100 100 0 0 1 540 410 C540 492 440 585 440 585 Z M440 370 a40 40 0 1 0 0.01 0 Z"/></g>
+  </g>
+</svg>

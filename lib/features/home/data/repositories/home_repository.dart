@@ -1,4 +1,5 @@
 import '../models/item_category.dart';
+import '../models/item_location.dart';
 import '../models/report_item.dart';
 
 abstract class HomeRepository {
@@ -8,7 +9,14 @@ abstract class HomeRepository {
     String? searchQuery,
   });
 
+  /// Categories for the feed filter, starting with an "All" entry.
   Future<List<ItemCategory>> getCategories();
+
+  /// Campus locations to choose from when reporting an item.
+  Future<List<ItemLocation>> getLocations();
+
+  /// Reports posted by the signed-in user.
+  Future<List<ReportItem>> getMyReports();
 
   Future<Map<String, int>> getReportCounts();
 

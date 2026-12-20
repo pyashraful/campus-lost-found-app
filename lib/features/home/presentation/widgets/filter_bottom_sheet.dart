@@ -3,15 +3,25 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../data/models/home_filters.dart';
 
 class FilterBottomSheet extends StatefulWidget {
-  final VoidCallback onApply;
+  final HomeFilters initial;
+  final List<String> buildings;
+  final ValueChanged<HomeFilters> onApply;
 
-  const FilterBottomSheet({super.key, required this.onApply});
+  const FilterBottomSheet({
+    super.key,
+    required this.initial,
+    required this.buildings,
+    required this.onApply,
+  });
 
   static Future<void> show(
     BuildContext context, {
-    required VoidCallback onApply,
+    required HomeFilters initial,
+    required List<String> buildings,
+    required ValueChanged<HomeFilters> onApply,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -20,7 +30,11 @@ class FilterBottomSheet extends StatefulWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadii.radiusTopSheet,
       ),
-      builder: (context) => FilterBottomSheet(onApply: onApply),
+      builder: (context) => FilterBottomSheet(
+        initial: initial,
+        buildings: buildings,
+        onApply: onApply,
+      ),
     );
   }
 
@@ -29,24 +43,13 @@ class FilterBottomSheet extends StatefulWidget {
 }
 
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
-  String _selectedDateRange = 'All Time';
-  String _selectedLocation = 'All Campus';
-  bool _onlyInCustody = false;
+  static const _allCampus = 'All Campus';
 
-  final List<String> _dateOptions = [
-    'Today',
-    'Past 3 Days',
-    'This Week',
-    'All Time',
-  ];
-  final List<String> _locations = [
-    'All Campus',
-    'Main Library',
-    'Academic Buildings',
-    'Central Cafeteria',
-    'Student Rec Center',
-    'Dormitory Halls',
-  ];
+  late DateWindow _window = widget.initial.window;
+  late String _selectedLocation = widget.initial.building ?? _allCampus;
+  late bool _onlyInCustody = widget.initial.custodyOnly;
+
+  List<String> get _locations => [_allCampus, ...widget.buildings];
 
   @override
   Widget build(BuildContext context) {
@@ -83,8 +86,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 TextButton(
                   onPressed: () {
                     setState(() {
-                      _selectedDateRange = 'All Time';
-                      _selectedLocation = 'All Campus';
+                      _window = DateWindow.allTime;
+                      _selectedLocation = _allCampus;
                       _onlyInCustody = false;
                     });
                   },
@@ -111,13 +114,13 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _dateOptions.map((option) {
-                final isSelected = _selectedDateRange == option;
+              children: DateWindow.values.map((option) {
+                final isSelected = _window == option;
                 return ChoiceChip(
-                  label: Text(option),
+                  label: Text(option.label),
                   selected: isSelected,
                   onSelected: (selected) {
-                    if (selected) setState(() => _selectedDateRange = option);
+                    if (selected) setState(() => _window = option);
                   },
                   selectedColor: AppColors.primaryContainer,
                   labelStyle: AppTypography.labelSmall.copyWith(
@@ -212,7 +215,15 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               child: ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  widget.onApply();
+                  widget.onApply(
+                    HomeFilters(
+                      window: _window,
+                      building: _selectedLocation == _allCampus
+                          ? null
+                          : _selectedLocation,
+                      custodyOnly: _onlyInCustody,
+                    ),
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,

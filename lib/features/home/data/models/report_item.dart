@@ -11,6 +11,12 @@ class ReportItem {
   final String locationName;
   final String? locationDetail;
   final DateTime eventDate;
+
+  /// When the report was posted (server time). Older/mock data may not have it.
+  final DateTime? createdAt;
+
+  /// True when the signed-in user posted this report (server-provided).
+  final bool isMine;
   final ItemReportStatus status;
   final String? imageUrl;
   final String? custodyLocation;
@@ -26,6 +32,11 @@ class ReportItem {
   final bool isClaimed;
   final bool isBookmarked;
 
+  /// Backend ids / enum, used when creating a report.
+  final int? categoryId;
+  final int? locationId;
+  final String? custodyType;
+
   const ReportItem({
     required this.id,
     required this.type,
@@ -35,6 +46,8 @@ class ReportItem {
     required this.locationName,
     this.locationDetail,
     required this.eventDate,
+    this.createdAt,
+    this.isMine = false,
     required this.status,
     this.imageUrl,
     this.custodyLocation,
@@ -49,7 +62,14 @@ class ReportItem {
     this.attributes,
     this.isClaimed = false,
     this.isBookmarked = false,
+    this.categoryId,
+    this.locationId,
+    this.custodyType,
   });
+
+  /// The moment to show as "posted X ago": the post time, not the date-only
+  /// event date (which would read as hours old at midnight).
+  DateTime get postedAt => createdAt ?? eventDate;
 
   ReportItem copyWith({
     String? id,
@@ -60,6 +80,8 @@ class ReportItem {
     String? locationName,
     String? locationDetail,
     DateTime? eventDate,
+    DateTime? createdAt,
+    bool? isMine,
     ItemReportStatus? status,
     String? imageUrl,
     String? custodyLocation,
@@ -74,6 +96,10 @@ class ReportItem {
     Map<String, String>? attributes,
     bool? isClaimed,
     bool? isBookmarked,
+    int? categoryId,
+    int? locationId,
+    String? custodyType,
+    bool clearImage = false,
   }) {
     return ReportItem(
       id: id ?? this.id,
@@ -84,8 +110,10 @@ class ReportItem {
       locationName: locationName ?? this.locationName,
       locationDetail: locationDetail ?? this.locationDetail,
       eventDate: eventDate ?? this.eventDate,
+      createdAt: createdAt ?? this.createdAt,
+      isMine: isMine ?? this.isMine,
       status: status ?? this.status,
-      imageUrl: imageUrl ?? this.imageUrl,
+      imageUrl: clearImage ? null : (imageUrl ?? this.imageUrl),
       custodyLocation: custodyLocation ?? this.custodyLocation,
       custodyNote: custodyNote ?? this.custodyNote,
       isVerifiedOwner: isVerifiedOwner ?? this.isVerifiedOwner,
@@ -98,7 +126,62 @@ class ReportItem {
       attributes: attributes ?? this.attributes,
       isClaimed: isClaimed ?? this.isClaimed,
       isBookmarked: isBookmarked ?? this.isBookmarked,
+      categoryId: categoryId ?? this.categoryId,
+      locationId: locationId ?? this.locationId,
+      custodyType: custodyType ?? this.custodyType,
     );
+  }
+
+  /// Builds an item from the backend's `ReportPublic` / `ReportOwner` JSON.
+  ///
+  /// [resolveMedia] turns the server-relative `image_url` into a full URL.
+  factory ReportItem.fromApi(
+    Map<String, dynamic> json, {
+    String? Function(String?)? resolveMedia,
+    bool isClaimed = false,
+    bool isBookmarked = false,
+  }) {
+    final category = json['category'] as Map<String, dynamic>?;
+    final location = json['location'] as Map<String, dynamic>?;
+    final custody = json['custody_type'] as String?;
+    final imageUrl = json['image_url'] as String?;
+    return ReportItem(
+      id: json['id'].toString(),
+      type: json['type'] == 'LOST' ? ItemReportType.lost : ItemReportType.found,
+      title: json['title'] as String? ?? 'Untitled item',
+      categoryName: category?['name'] as String? ?? 'Other',
+      categoryId: category?['id'] as int?,
+      description: json['description'] as String?,
+      locationName: location?['building'] as String? ?? 'Campus',
+      locationDetail: location?['area'] as String?,
+      locationId: location?['id'] as int?,
+      eventDate:
+          DateTime.tryParse(json['event_date']?.toString() ?? '') ??
+          DateTime.now(),
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '')
+          ?.toLocal(),
+      isMine: json['is_mine'] == true,
+      status: _parseStatus(json['status']?.toString()),
+      imageUrl: resolveMedia != null ? resolveMedia(imageUrl) : imageUrl,
+      reporterName: json['reporter_display_name'] as String?,
+      custodyType: custody,
+      custodyLocation: _custodyLabel(custody),
+      isClaimed: isClaimed,
+      isBookmarked: isBookmarked,
+    );
+  }
+
+  static String? _custodyLabel(String? custody) {
+    switch (custody) {
+      case 'WITH_FINDER':
+        return 'Held by the finder';
+      case 'HANDED_TO_STAFF':
+        return 'Handed to campus staff';
+      case 'WITH_SECURITY':
+        return 'With Campus Security';
+      default:
+        return null;
+    }
   }
 
   factory ReportItem.fromJson(Map<String, dynamic> json) {

@@ -1,4 +1,5 @@
 import '../models/item_category.dart';
+import '../models/item_location.dart';
 import '../models/report_item.dart';
 import 'home_repository.dart';
 
@@ -210,6 +211,31 @@ class MockHomeRepository implements HomeRepository {
   }
 
   @override
+  Future<List<ItemLocation>> getLocations() async {
+    const names = [
+      'Academic Building 2 - Lecture Hall A',
+      'Academic Building 1 - Computer Labs',
+      'Main Library - 2nd Floor Study Cubicles',
+      'Student Center & Dining Hall',
+      'Science & Engineering Complex',
+      'Sports Arena & Gymnasium',
+      'Central Campus Quad / Green',
+      'Campus Security Office Desk',
+    ];
+    return [
+      for (var i = 0; i < names.length; i++)
+        ItemLocation(id: i + 1, building: names[i]),
+    ];
+  }
+
+  @override
+  Future<List<ReportItem>> getMyReports() async {
+    // The demo user (see MockProfileRepository) owns these reports.
+    return _items.where((r) => r.reporterName == 'Ashraful M.').toList()
+      ..sort((a, b) => b.eventDate.compareTo(a.eventDate));
+  }
+
+  @override
   Future<Map<String, int>> getReportCounts() async {
     // Totals reflecting active campus items matching Stitch design
     return {'all': 28, 'lost': 12, 'found': 16};
@@ -257,8 +283,13 @@ class MockHomeRepository implements HomeRepository {
   @override
   Future<ReportItem> createReport(ReportItem item) async {
     await Future.delayed(const Duration(milliseconds: 350));
-    _items.insert(0, item);
-    return item;
+    // A picked photo is a local file path, which the demo feed cannot show.
+    final photo = item.imageUrl;
+    final stored = photo != null && !photo.startsWith('http')
+        ? item.copyWith(clearImage: true)
+        : item;
+    _items.insert(0, stored);
+    return stored;
   }
 
   @override

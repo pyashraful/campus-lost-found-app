@@ -242,6 +242,17 @@ class _ClaimOwnershipSheetState extends State<ClaimOwnershipSheet> {
                                       setState(() {
                                         _submittedSuccess = true;
                                       });
+                                    } else if (!success && context.mounted) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            controller.claimError ??
+                                                'Could not submit your claim.',
+                                          ),
+                                        ),
+                                      );
                                     }
                                   }
                                 },

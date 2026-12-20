@@ -8,6 +8,10 @@ import '../../../../core/constants/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../home/data/models/report_item.dart';
 import '../../../home/data/repositories/home_repository.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../review/data/review_repository.dart';
+import '../../../review/presentation/note_dialog.dart';
+import '../../../review/presentation/claims_review_screen.dart';
 import '../controllers/item_details_controller.dart';
 import '../widgets/item_custody_card.dart';
 import '../widgets/item_description_card.dart';
@@ -191,7 +195,7 @@ class _ItemDetailsView extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Posted ${AppFormatters.formatRelativeTime(item.eventDate)} · ${item.categoryName} · ID #${item.id}',
+                    'Posted ${AppFormatters.formatRelativeTime(item.postedAt)} · ${item.categoryName} · ID #${item.id}',
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -247,7 +251,27 @@ class _ItemDetailsView extends StatelessWidget {
                   child: SizedBox(
                     width: double.infinity,
                     height: 50,
-                    child: controller.isClaimed
+                    child: item.isMine
+                        ? _ownerButton(context, item)
+                        : item.type == ItemReportType.lost
+                        ? ElevatedButton.icon(
+                            onPressed: () => _sendFoundNotice(context, item),
+                            icon: const Icon(Icons.search_rounded, size: 20),
+                            label: Text(
+                              'I found this item',
+                              style: AppTypography.labelLarge.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              elevation: 2,
+                              shape: const StadiumBorder(),
+                            ),
+                          )
+                        : controller.isClaimed
                         ? ElevatedButton.icon(
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -315,6 +339,74 @@ class _ItemDetailsView extends StatelessWidget {
     );
   }
 
+  /// A finder tells the owner of a LOST report that they have the item.
+  Future<void> _sendFoundNotice(BuildContext context, ReportItem item) async {
+    final review = context.read<ReviewRepository?>();
+    final messenger = ScaffoldMessenger.of(context);
+    if (review == null) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Connect to the server to message the owner.'),
+        ),
+      );
+      return;
+    }
+    final note = await showNoteDialog(
+      context,
+      title: 'Found this item?',
+      message:
+          'The owner will get an alert with your name and message. Say where '
+          'the item is and how to reach you.',
+      hint: 'e.g. I left it at the library front desk',
+      confirmLabel: 'Notify owner',
+    );
+    if (note == null) return;
+    if (note.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Please add a short message.')),
+      );
+      return;
+    }
+    var message = 'The owner has been notified. Thank you!';
+    try {
+      await review.sendFoundNotice(item.id, note);
+    } on ApiException catch (e) {
+      message = e.message;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Owners cannot claim their own report; found-item owners review claims.
+  Widget _ownerButton(BuildContext context, ReportItem item) {
+    final canReview =
+        item.type == ItemReportType.found &&
+        context.read<ReviewRepository?>() != null;
+    return ElevatedButton.icon(
+      onPressed: canReview
+          ? () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => ClaimsReviewScreen(report: item),
+              ),
+            )
+          : null,
+      icon: Icon(
+        canReview ? Icons.inbox_rounded : Icons.person_outline_rounded,
+        size: 20,
+      ),
+      label: Text(
+        canReview ? 'Review claims' : 'This is your report',
+        style: AppTypography.labelLarge.copyWith(fontWeight: FontWeight.w700),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 2,
+        shape: const StadiumBorder(),
+      ),
+    );
+  }
+
   void _showFlagDialog(BuildContext context, ItemDetailsController controller) {
     showDialog(
       context: context,
@@ -331,14 +423,18 @@ class _ItemDetailsView extends StatelessWidget {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
-              controller.flagReport('Flagged by student');
+            onPressed: () async {
+              final review = context.read<ReviewRepository?>();
+              final messenger = ScaffoldMessenger.of(context);
               Navigator.pop(dialogContext);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Item report flagged for moderation review.'),
-                ),
-              );
+              var message = 'Item report flagged for moderation review.';
+              try {
+                await review?.flagReport(controller.item.id);
+                controller.flagReport('Flagged by student');
+              } on ApiException catch (e) {
+                message = e.message;
+              }
+              messenger.showSnackBar(SnackBar(content: Text(message)));
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,

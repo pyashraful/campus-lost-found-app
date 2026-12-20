@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/network/api_exception.dart';
 import '../../../home/data/models/report_item.dart';
 import '../../../home/data/repositories/home_repository.dart';
 
@@ -33,8 +34,17 @@ class ItemDetailsController extends ChangeNotifier {
   String? _lastClaimMessage;
   String? get lastClaimMessage => _lastClaimMessage;
 
+  /// Why the last claim attempt failed, for display.
+  String? _claimError;
+  String? get claimError => _claimError;
+
   Future<void> reloadItem() async {
-    final fetched = await repository.getItemById(_item.id);
+    ReportItem? fetched;
+    try {
+      fetched = await repository.getItemById(_item.id);
+    } on ApiException {
+      return; // keep showing what we already have
+    }
     if (fetched != null) {
       _item = fetched;
       _isClaimed = _item.isClaimed;
@@ -50,6 +60,7 @@ class ItemDetailsController extends ChangeNotifier {
     if (_isSubmittingClaim) return false;
 
     _isSubmittingClaim = true;
+    _claimError = null;
     notifyListeners();
 
     try {
@@ -68,6 +79,9 @@ class ItemDetailsController extends ChangeNotifier {
         _lastClaimMessage = 'Claim submitted! The finder has been notified to review your proof.';
       }
       return success;
+    } on ApiException catch (e) {
+      _claimError = e.message;
+      return false;
     } finally {
       _isSubmittingClaim = false;
       notifyListeners();

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_radii.dart';
@@ -16,15 +19,40 @@ class ReportPhotoUploader extends StatelessWidget {
     required this.onRemovePhoto,
   });
 
-  void _pickSamplePhoto(BuildContext context) {
-    // Show mock picker sheet with realistic options
+  Future<void> _pick(BuildContext context, ImageSource source) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final file = await ImagePicker().pickImage(
+        source: source,
+        // Keeps uploads well under the server's 5 MB limit.
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 85,
+      );
+      if (file != null) onAddPhoto(file.path);
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            source == ImageSource.camera
+                ? 'Could not open the camera. Check the app\'s camera permission.'
+                : 'Could not open your gallery. Check the app\'s photo permission.',
+          ),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  void _showPickerSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surfaceCard,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -60,10 +88,8 @@ class ReportPhotoUploader extends StatelessWidget {
                     style: AppTypography.bodyLarge,
                   ),
                   onTap: () {
-                    Navigator.pop(context);
-                    onAddPhoto(
-                      'https://lh3.googleusercontent.com/aida-public/AB6AXuAuBaEOPGrznlCEzbQjbj9m_UzqltBizk8nAciPRnB5i-ZJrhy-zE2_CxgC4F2MBGx-BJqR9Yo5xL_X6pni1Xoo9mV1iq6rmOS4q8tdpPqxHMKdqToW8qokyfiVsgY0-AvvMKKtZY-pFgPJwJP98iLEV3t-IsGY8HOzJblpJYWO9bd17FqsgEbf22Li74wSCIZnrf-XW_eKmdtsG8d6s3G5GoieZJkXR4HfxL5vb03dwIk1caYN0vKW',
-                    );
+                    Navigator.pop(sheetContext);
+                    _pick(context, ImageSource.camera);
                   },
                 ),
                 ListTile(
@@ -72,14 +98,12 @@ class ReportPhotoUploader extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                   title: Text(
-                    'Choose from Campus Gallery',
+                    'Choose from Gallery',
                     style: AppTypography.bodyLarge,
                   ),
                   onTap: () {
-                    Navigator.pop(context);
-                    onAddPhoto(
-                      'https://lh3.googleusercontent.com/aida-public/AB6AXuC63vWiSWhjVttkhnmtuli51WEY1vmdJvjoykfdTU0w50PvZaAeJsa8flzYCndAd1AnFw2QOf6AyrWwDSTsmScDJW_HO495qV78DKtMGoe42pqu8pw1IR4mR3wxuDORqmCiww4dl4DEe6AhGLFn3vsk64yYabXQMvVIBfITFiDiayAHOIQLT9TnkZ31Ek29paYXWVgm-PWirO21BOBJLyigWtAW9XhBUWRCABv19UtR23hErswu2_55',
-                    );
+                    Navigator.pop(sheetContext);
+                    _pick(context, ImageSource.gallery);
                   },
                 ),
               ],
@@ -124,7 +148,9 @@ class ReportPhotoUploader extends StatelessWidget {
                           borderRadius: AppRadii.radiusLg,
                           border: Border.all(color: AppColors.outline),
                           image: DecorationImage(
-                            image: NetworkImage(url),
+                            image: url.startsWith('http')
+                                ? NetworkImage(url)
+                                : FileImage(File(url)) as ImageProvider,
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -159,7 +185,7 @@ class ReportPhotoUploader extends StatelessWidget {
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: () => _pickSamplePhoto(context),
+                    onTap: () => _showPickerSheet(context),
                     borderRadius: AppRadii.radiusLg,
                     child: Container(
                       height: 80,

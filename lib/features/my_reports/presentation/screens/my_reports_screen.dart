@@ -10,6 +10,8 @@ import '../../../home/data/models/report_item.dart';
 import '../../../home/presentation/controllers/home_controller.dart';
 import '../../../item_details/presentation/screens/item_details_screen.dart';
 import '../../data/models/item_claim.dart';
+import '../../../review/data/review_repository.dart';
+import '../../../review/presentation/claims_review_screen.dart';
 import '../controllers/my_reports_controller.dart';
 import '../widgets/claim_tile.dart';
 import '../widgets/my_report_tile.dart';
@@ -80,6 +82,22 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
   }
 
   List<Widget> _buildList(MyReportsController controller, double bottomInset) {
+    if (!controller.hasLoaded &&
+        controller.error != null &&
+        !controller.isLoading) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _EmptyState(
+            icon: Icons.cloud_off_rounded,
+            title: "Couldn't load your activity",
+            message: controller.error!,
+            actionLabel: 'Try again',
+            onAction: controller.load,
+          ),
+        ),
+      ];
+    }
     if (!controller.hasLoaded) {
       return const [
         SliverFillRemaining(
@@ -120,6 +138,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                 report: report,
                 onTap: () => _openDetails(report),
                 onAction: (action) => _onReportAction(action, report),
+                canReviewClaims: context.read<ReviewRepository?>() != null,
               );
             },
           ),
@@ -169,9 +188,21 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     switch (action) {
       case MyReportAction.view:
         await _openDetails(report);
+      case MyReportAction.reviewClaims:
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ClaimsReviewScreen(report: report),
+          ),
+        );
+        if (mounted) controller.load();
       case MyReportAction.markResolved:
         final ok = await controller.markResolved(report);
-        _afterChange(ok, ok ? 'Marked as resolved' : 'Could not update report');
+        _afterChange(
+          ok,
+          ok
+              ? 'Marked as resolved'
+              : (controller.lastActionError ?? 'Could not update report'),
+        );
       case MyReportAction.delete:
         final confirmed = await _confirm(
           title: 'Delete this report?',
@@ -181,7 +212,12 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
         );
         if (!confirmed) return;
         final ok = await controller.deleteReport(report);
-        _afterChange(ok, ok ? 'Report deleted' : 'Could not delete report');
+        _afterChange(
+          ok,
+          ok
+              ? 'Report deleted'
+              : (controller.lastActionError ?? 'Could not delete report'),
+        );
     }
   }
 
@@ -193,8 +229,14 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
       confirmLabel: 'Withdraw',
     );
     if (!confirmed || !mounted) return;
-    final ok = await context.read<MyReportsController>().withdrawClaim(claim);
-    _afterChange(ok, ok ? 'Claim withdrawn' : 'Could not withdraw claim');
+    final controller = context.read<MyReportsController>();
+    final ok = await controller.withdrawClaim(claim);
+    _afterChange(
+      ok,
+      ok
+          ? 'Claim withdrawn'
+          : (controller.lastActionError ?? 'Could not withdraw claim'),
+    );
   }
 
   /// Shows feedback and refreshes the public feed so it reflects the change.
