@@ -6,12 +6,24 @@ class AuthUser {
   final String name;
   final String email;
 
-  const AuthUser({required this.id, required this.name, required this.email});
+  /// USER, MODERATOR or ADMIN (the server enforces what each may do).
+  final String role;
+
+  const AuthUser({
+    required this.id,
+    required this.name,
+    required this.email,
+    this.role = 'USER',
+  });
+
+  bool get isStaff => role == 'MODERATOR' || role == 'ADMIN';
+  bool get isAdmin => role == 'ADMIN';
 
   factory AuthUser.fromJson(Map<String, dynamic> json) => AuthUser(
     id: json['id'].toString(),
     name: json['name'] as String,
     email: json['email'] as String,
+    role: (json['role'] ?? 'USER').toString(),
   );
 }
 

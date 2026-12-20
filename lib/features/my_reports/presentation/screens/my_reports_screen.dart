@@ -10,6 +10,8 @@ import '../../../home/data/models/report_item.dart';
 import '../../../home/presentation/controllers/home_controller.dart';
 import '../../../item_details/presentation/screens/item_details_screen.dart';
 import '../../data/models/item_claim.dart';
+import '../../../review/data/review_repository.dart';
+import '../../../review/presentation/claims_review_screen.dart';
 import '../controllers/my_reports_controller.dart';
 import '../widgets/claim_tile.dart';
 import '../widgets/my_report_tile.dart';
@@ -136,6 +138,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                 report: report,
                 onTap: () => _openDetails(report),
                 onAction: (action) => _onReportAction(action, report),
+                canReviewClaims: context.read<ReviewRepository?>() != null,
               );
             },
           ),
@@ -185,6 +188,13 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
     switch (action) {
       case MyReportAction.view:
         await _openDetails(report);
+      case MyReportAction.reviewClaims:
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ClaimsReviewScreen(report: report),
+          ),
+        );
+        if (mounted) controller.load();
       case MyReportAction.markResolved:
         final ok = await controller.markResolved(report);
         _afterChange(

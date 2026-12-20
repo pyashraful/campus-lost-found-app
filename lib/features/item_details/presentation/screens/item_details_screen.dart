@@ -8,6 +8,8 @@ import '../../../../core/constants/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../home/data/models/report_item.dart';
 import '../../../home/data/repositories/home_repository.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../review/data/review_repository.dart';
 import '../controllers/item_details_controller.dart';
 import '../widgets/item_custody_card.dart';
 import '../widgets/item_description_card.dart';
@@ -331,14 +333,18 @@ class _ItemDetailsView extends StatelessWidget {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
-              controller.flagReport('Flagged by student');
+            onPressed: () async {
+              final review = context.read<ReviewRepository?>();
+              final messenger = ScaffoldMessenger.of(context);
               Navigator.pop(dialogContext);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Item report flagged for moderation review.'),
-                ),
-              );
+              var message = 'Item report flagged for moderation review.';
+              try {
+                await review?.flagReport(controller.item.id);
+                controller.flagReport('Flagged by student');
+              } on ApiException catch (e) {
+                message = e.message;
+              }
+              messenger.showSnackBar(SnackBar(content: Text(message)));
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,

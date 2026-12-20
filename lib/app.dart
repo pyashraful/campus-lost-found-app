@@ -4,6 +4,10 @@ import 'package:provider/provider.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/local_store.dart';
 import 'core/theme/app_theme.dart';
+import 'features/notifications/data/notifications_repository.dart';
+import 'features/notifications/presentation/notifications_controller.dart';
+import 'features/review/data/review_repository.dart';
+import 'features/staff/data/staff_repository.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/auth_controller.dart';
 import 'features/auth/presentation/screens/auth_screen.dart';
@@ -223,12 +227,20 @@ class _UserScopeState extends State<_UserScope> {
     api: widget.api,
     bookmarks: () => widget.store.bookmarks(widget.userId),
   );
+  late final ReviewRepository _review = ReviewRepository(widget.api);
+  late final StaffRepository _staff = StaffRepository(widget.api);
+  late final NotificationsRepository _notifications = NotificationsRepository(
+    widget.api,
+  );
 
   @override
   Widget build(BuildContext context) => _DataScope(
     homeRepository: _home,
     profileRepository: _profile,
     claimsRepository: _claims,
+    reviewRepository: _review,
+    staffRepository: _staff,
+    notificationsRepository: _notifications,
     child: widget.child,
   );
 }
@@ -238,12 +250,20 @@ class _DataScope extends StatelessWidget {
   final HomeRepository homeRepository;
   final ProfileRepository profileRepository;
   final ClaimsRepository claimsRepository;
+
+  /// Server-only features; null in the offline demo.
+  final ReviewRepository? reviewRepository;
+  final StaffRepository? staffRepository;
+  final NotificationsRepository? notificationsRepository;
   final Widget child;
 
   const _DataScope({
     required this.homeRepository,
     required this.profileRepository,
     required this.claimsRepository,
+    this.reviewRepository,
+    this.staffRepository,
+    this.notificationsRepository,
     required this.child,
   });
 
@@ -254,6 +274,12 @@ class _DataScope extends StatelessWidget {
         Provider<HomeRepository>.value(value: homeRepository),
         Provider<ProfileRepository>.value(value: profileRepository),
         Provider<ClaimsRepository>.value(value: claimsRepository),
+        Provider<ReviewRepository?>.value(value: reviewRepository),
+        Provider<StaffRepository?>.value(value: staffRepository),
+        ChangeNotifierProvider<NotificationsController>(
+          create: (_) =>
+              NotificationsController(repository: notificationsRepository),
+        ),
         ChangeNotifierProvider<HomeController>(
           create: (_) => HomeController(repository: homeRepository),
         ),

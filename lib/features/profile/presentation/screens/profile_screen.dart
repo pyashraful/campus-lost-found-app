@@ -9,6 +9,8 @@ import '../../../../core/widgets/app_avatar.dart';
 import '../../../../core/widgets/tab_page_header.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../auth/presentation/auth_controller.dart';
+import '../../../staff/data/staff_repository.dart';
+import '../../../staff/presentation/staff_screen.dart';
 import '../../../auth/presentation/screens/auth_screen.dart';
 import '../../../my_reports/presentation/controllers/my_reports_controller.dart';
 import '../../data/models/user_profile.dart';
@@ -50,11 +52,12 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 24),
                       const _SupportSection(),
                       const SizedBox(height: 24),
+                      const _StaffSection(),
                       const _ServerSection(),
                       const _LogOutButton(),
                       const SizedBox(height: 16),
                       Text(
-                        'Campus Reconnect · v1.0.3',
+                        'Campus Reconnect · v1.1.0',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textTertiary,
@@ -372,7 +375,7 @@ class _SupportSection extends StatelessWidget {
           onTap: () => showAboutDialog(
             context: context,
             applicationName: 'Campus Reconnect',
-            applicationVersion: '1.0.3',
+            applicationVersion: '1.1.0',
             applicationLegalese: 'Official campus lost & found network',
           ),
         ),
@@ -443,6 +446,46 @@ class _ServerSectionState extends State<_ServerSection> {
                 onTap: _recheck,
               );
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Entry to the moderator/admin console; only shown to staff accounts.
+class _StaffSection extends StatelessWidget {
+  const _StaffSection();
+
+  @override
+  Widget build(BuildContext context) {
+    AuthController? auth;
+    try {
+      auth = context.watch<AuthController>();
+    } catch (_) {
+      return const SizedBox.shrink();
+    }
+    final user = auth.user;
+    if (user == null ||
+        !user.isStaff ||
+        context.read<StaffRepository?>() == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: _Section(
+        title: user.isAdmin ? 'Administration' : 'Moderation',
+        children: [
+          _Tile(
+            icon: Icons.admin_panel_settings_outlined,
+            title: user.isAdmin ? 'Admin console' : 'Moderator console',
+            subtitle: user.isAdmin
+                ? 'Claims, reports and user accounts'
+                : 'Claims and reported listings',
+            trailing: const _Chevron(),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const StaffScreen()),
+            ),
           ),
         ],
       ),

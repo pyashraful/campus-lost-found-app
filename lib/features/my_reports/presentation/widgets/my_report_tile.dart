@@ -8,7 +8,7 @@ import '../../../../core/widgets/item_thumbnail.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../home/data/models/report_item.dart';
 
-enum MyReportAction { view, markResolved, delete }
+enum MyReportAction { view, reviewClaims, markResolved, delete }
 
 /// One of the signed-in user's own reports, with a manage menu.
 class MyReportTile extends StatelessWidget {
@@ -16,11 +16,15 @@ class MyReportTile extends StatelessWidget {
   final VoidCallback onTap;
   final ValueChanged<MyReportAction> onAction;
 
+  /// FOUND reports can receive claims, but only when the server is in use.
+  final bool canReviewClaims;
+
   const MyReportTile({
     super.key,
     required this.report,
     required this.onTap,
     required this.onAction,
+    this.canReviewClaims = false,
   });
 
   bool get _isActive =>
@@ -110,6 +114,16 @@ class MyReportTile extends StatelessWidget {
                     Icons.visibility_outlined,
                     'View details',
                   ),
+                  if (canReviewClaims &&
+                      report.type == ItemReportType.found &&
+                      (report.status == ItemReportStatus.open ||
+                          report.status == ItemReportStatus.matched ||
+                          report.status == ItemReportStatus.resolved))
+                    _menuItem(
+                      MyReportAction.reviewClaims,
+                      Icons.inbox_rounded,
+                      'Review claims',
+                    ),
                   if (_isActive)
                     _menuItem(
                       MyReportAction.markResolved,
