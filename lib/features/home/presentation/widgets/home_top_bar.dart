@@ -1,10 +1,12 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/widgets/app_avatar.dart';
+import '../../../notifications/presentation/notifications_controller.dart';
 
 class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onNotificationTap;
@@ -57,53 +59,32 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                             size: 24,
                             color: AppColors.textSecondary,
                           ),
-                          Positioned(
-                            top: 0,
-                            right: 0,
-                            child: Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: AppColors.lostAccent,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.surface,
-                                  width: 1.5,
+                          if (context.watch<NotificationsController>().unread >
+                              0)
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: AppColors.lostAccent,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.surface,
+                                    width: 1.5,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
                         ],
                       ),
-                      onPressed:
-                          onNotificationTap ??
-                          () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Notifications (2 new updates)'),
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                          },
+                      tooltip: 'Alerts',
+                      onPressed: onNotificationTap,
                     ),
                     const SizedBox(width: 4),
                     // Profile Avatar
-                    AppAvatar(
-                      size: 32,
-                      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDGpkgXIt2Xuz8jWz4v3ggk85L3P71HiwHxtOxi-ERBpQJS4zzaRclH26nufBc1eVam-IoBB5Qlu8bwQmWOpOA1Ui-_TYypKKqmt-1hBsSljV4jaUeR5XXiIxJEE2A6Nqmgtdmk4mALFMpKTmFBuQRcjpD0lGBIY1yp6zYS6nEqJBxLAKVsIoUVhul6KGlyBdm_7rcaOli-JUppkvMoJr4j_QrFoxwpmrK4un2_0TyJ2WrlE76kOeQ0',
-                      onTap:
-                          onProfileTap ??
-                          () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Signed in as Alex (Student ID: #21049)',
-                                ),
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                          },
-                    ),
+                    AppAvatar(size: 32, onTap: onProfileTap),
                   ],
                 ),
               ),

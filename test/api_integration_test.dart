@@ -311,6 +311,15 @@ void main() {
       expect(items.single.isClaimed, isTrue);
     });
 
+    test('fromApi reads the post time and whether the report is mine', () {
+      final mine = ReportItem.fromApi({..._report, 'is_mine': true});
+      final theirs = ReportItem.fromApi(_report);
+      expect(mine.isMine, isTrue);
+      expect(theirs.isMine, isFalse);
+      expect(mine.createdAt, DateTime.utc(2026, 11, 1, 10).toLocal());
+      expect(mine.postedAt, mine.createdAt);
+    });
+
     test('createReport uploads a picked photo as multipart', () async {
       final store = await _store();
       final dir = Directory.systemTemp.createTempSync('photo');

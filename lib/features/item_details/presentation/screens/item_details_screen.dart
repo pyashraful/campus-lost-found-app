@@ -10,6 +10,7 @@ import '../../../home/data/models/report_item.dart';
 import '../../../home/data/repositories/home_repository.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../review/data/review_repository.dart';
+import '../../../review/presentation/claims_review_screen.dart';
 import '../controllers/item_details_controller.dart';
 import '../widgets/item_custody_card.dart';
 import '../widgets/item_description_card.dart';
@@ -193,7 +194,7 @@ class _ItemDetailsView extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Posted ${AppFormatters.formatRelativeTime(item.eventDate)} · ${item.categoryName} · ID #${item.id}',
+                    'Posted ${AppFormatters.formatRelativeTime(item.postedAt)} · ${item.categoryName} · ID #${item.id}',
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -249,7 +250,36 @@ class _ItemDetailsView extends StatelessWidget {
                   child: SizedBox(
                     width: double.infinity,
                     height: 50,
-                    child: controller.isClaimed
+                    child: item.isMine
+                        ? _ownerButton(context, item)
+                        : item.type == ItemReportType.lost
+                        ? ElevatedButton.icon(
+                            onPressed: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Found this item? Tap Report Item and choose "I Found an Item" '
+                                    'so the owner can claim it.',
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.search_rounded, size: 20),
+                            label: Text(
+                              'Found it? Post a found report',
+                              style: AppTypography.labelLarge.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              elevation: 2,
+                              shape: const StadiumBorder(),
+                            ),
+                          )
+                        : controller.isClaimed
                         ? ElevatedButton.icon(
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -313,6 +343,37 @@ class _ItemDetailsView extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Owners cannot claim their own report; found-item owners review claims.
+  Widget _ownerButton(BuildContext context, ReportItem item) {
+    final canReview =
+        item.type == ItemReportType.found &&
+        context.read<ReviewRepository?>() != null;
+    return ElevatedButton.icon(
+      onPressed: canReview
+          ? () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => ClaimsReviewScreen(report: item),
+              ),
+            )
+          : null,
+      icon: Icon(
+        canReview ? Icons.inbox_rounded : Icons.person_outline_rounded,
+        size: 20,
+      ),
+      label: Text(
+        canReview ? 'Review claims' : 'This is your report',
+        style: AppTypography.labelLarge.copyWith(fontWeight: FontWeight.w700),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 2,
+        shape: const StadiumBorder(),
       ),
     );
   }

@@ -34,7 +34,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final unread = context.watch<NotificationsController>().unread;
     return Scaffold(
       extendBody: true,
-      appBar: _currentIndex == 0 ? const HomeTopBar() : null,
+      appBar: _currentIndex == 0
+          ? HomeTopBar(
+              onNotificationTap: () => _selectTab(2),
+              onProfileTap: () => _selectTab(3),
+            )
+          : null,
       body: IndexedStack(
         index: _currentIndex,
         children: [

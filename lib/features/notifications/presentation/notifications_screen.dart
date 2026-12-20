@@ -145,42 +145,49 @@ class _NotificationTile extends StatelessWidget {
       'CLAIM_REJECTED' => (Icons.cancel_rounded, AppColors.error),
       _ => (Icons.task_alt_rounded, AppColors.foundAccent),
     };
-    return InkWell(
+    return Semantics(
+      button: true,
+      container: true,
       onTap: onTap,
-      borderRadius: AppRadii.radiusXl,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: n.isRead
-              ? AppColors.surfaceCard
-              : AppColors.primaryContainer.withValues(alpha: 0.5),
-          borderRadius: AppRadii.radiusXl,
-          border: Border.all(color: AppColors.outline),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    n.message,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontWeight: n.isRead ? FontWeight.w400 : FontWeight.w700,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadii.radiusXl,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: n.isRead
+                ? AppColors.surfaceCard
+                : AppColors.primaryContainer.withValues(alpha: 0.5),
+            borderRadius: AppRadii.radiusXl,
+            border: Border.all(color: AppColors.outline),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: color),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      n.message,
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontWeight: n.isRead
+                            ? FontWeight.w400
+                            : FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    AppFormatters.formatRelativeTime(n.createdAt),
-                    style: AppTypography.bodySmall,
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      AppFormatters.formatRelativeTime(n.createdAt),
+                      style: AppTypography.bodySmall,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

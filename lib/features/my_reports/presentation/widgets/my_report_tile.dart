@@ -86,7 +86,7 @@ class MyReportTile extends StatelessWidget {
                         Expanded(
                           child: Text(
                             '${report.locationName} · '
-                            '${AppFormatters.formatRelativeTime(report.eventDate)}',
+                            '${AppFormatters.formatRelativeTime(report.postedAt)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySmall,

@@ -11,6 +11,12 @@ class ReportItem {
   final String locationName;
   final String? locationDetail;
   final DateTime eventDate;
+
+  /// When the report was posted (server time). Older/mock data may not have it.
+  final DateTime? createdAt;
+
+  /// True when the signed-in user posted this report (server-provided).
+  final bool isMine;
   final ItemReportStatus status;
   final String? imageUrl;
   final String? custodyLocation;
@@ -40,6 +46,8 @@ class ReportItem {
     required this.locationName,
     this.locationDetail,
     required this.eventDate,
+    this.createdAt,
+    this.isMine = false,
     required this.status,
     this.imageUrl,
     this.custodyLocation,
@@ -59,6 +67,10 @@ class ReportItem {
     this.custodyType,
   });
 
+  /// The moment to show as "posted X ago": the post time, not the date-only
+  /// event date (which would read as hours old at midnight).
+  DateTime get postedAt => createdAt ?? eventDate;
+
   ReportItem copyWith({
     String? id,
     ItemReportType? type,
@@ -68,6 +80,8 @@ class ReportItem {
     String? locationName,
     String? locationDetail,
     DateTime? eventDate,
+    DateTime? createdAt,
+    bool? isMine,
     ItemReportStatus? status,
     String? imageUrl,
     String? custodyLocation,
@@ -96,6 +110,8 @@ class ReportItem {
       locationName: locationName ?? this.locationName,
       locationDetail: locationDetail ?? this.locationDetail,
       eventDate: eventDate ?? this.eventDate,
+      createdAt: createdAt ?? this.createdAt,
+      isMine: isMine ?? this.isMine,
       status: status ?? this.status,
       imageUrl: clearImage ? null : (imageUrl ?? this.imageUrl),
       custodyLocation: custodyLocation ?? this.custodyLocation,
@@ -142,6 +158,9 @@ class ReportItem {
       eventDate:
           DateTime.tryParse(json['event_date']?.toString() ?? '') ??
           DateTime.now(),
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '')
+          ?.toLocal(),
+      isMine: json['is_mine'] == true,
       status: _parseStatus(json['status']?.toString()),
       imageUrl: resolveMedia != null ? resolveMedia(imageUrl) : imageUrl,
       reporterName: json['reporter_display_name'] as String?,

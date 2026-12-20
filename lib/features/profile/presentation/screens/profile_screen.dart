@@ -57,7 +57,7 @@ class ProfileScreen extends StatelessWidget {
                       const _LogOutButton(),
                       const SizedBox(height: 16),
                       Text(
-                        'Campus Reconnect · v1.1.0',
+                        'Campus Reconnect · v1.1.1',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textTertiary,
