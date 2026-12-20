@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:campus_lost_found/core/network/api_client.dart';
 import 'package:campus_lost_found/core/network/api_exception.dart';
@@ -308,6 +309,73 @@ void main() {
       );
       expect(items.single.title, 'Black wallet');
       expect(items.single.isClaimed, isTrue);
+    });
+
+    test('createReport uploads a picked photo as multipart', () async {
+      final store = await _store();
+      final dir = Directory.systemTemp.createTempSync('photo');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final photo = File('${dir.path}/pic.png')..writeAsBytesSync([1, 2, 3, 4]);
+      final calls = <String>[];
+      late http.Request upload;
+      final repo = build(store, (request) async {
+        calls.add('${request.method} ${request.url.path}');
+        if (request.url.path.endsWith('/image')) {
+          upload = request;
+          return _json(_report);
+        }
+        return _json({..._report, 'image_url': null}, 201);
+      });
+      final created = await repo.createReport(
+        ReportItem(
+          id: 'tmp',
+          type: ItemReportType.lost,
+          title: 'Black wallet',
+          categoryName: 'Wallet',
+          categoryId: 2,
+          description: 'Near the library',
+          locationName: 'Library',
+          locationId: 3,
+          eventDate: DateTime(2026, 11, 1),
+          status: ItemReportStatus.open,
+          imageUrl: photo.path,
+        ),
+      );
+      expect(calls, ['POST /api/v1/reports', 'POST /api/v1/reports/7/image']);
+      expect(upload.headers['content-type'], startsWith('multipart/form-data'));
+      expect(upload.body, contains('name="image"'));
+      expect(upload.body, contains('image/png'));
+      expect(created.imageUrl, isNotNull);
+    });
+
+    test('a failed photo upload still returns the published report', () async {
+      final store = await _store();
+      final dir = Directory.systemTemp.createTempSync('photo');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final photo = File('${dir.path}/pic.jpg')..writeAsBytesSync([1, 2, 3]);
+      final repo = build(store, (request) async {
+        if (request.url.path.endsWith('/image')) {
+          return _error(422, 'VALIDATION_ERROR', 'Image too large');
+        }
+        return _json({..._report, 'image_url': null}, 201);
+      });
+      final created = await repo.createReport(
+        ReportItem(
+          id: 'tmp',
+          type: ItemReportType.lost,
+          title: 'Black wallet',
+          categoryName: 'Wallet',
+          categoryId: 2,
+          description: 'Near the library',
+          locationName: 'Library',
+          locationId: 3,
+          eventDate: DateTime(2026, 11, 1),
+          status: ItemReportStatus.open,
+          imageUrl: photo.path,
+        ),
+      );
+      expect(created.title, 'Black wallet');
+      expect(created.imageUrl, isNull);
     });
 
     test('createReport posts ids, date and custody', () async {

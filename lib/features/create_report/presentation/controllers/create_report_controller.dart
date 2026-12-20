@@ -65,6 +65,10 @@ class CreateReportController extends ChangeNotifier {
   final List<String> _photos = [];
   List<String> get photos => List.unmodifiable(_photos);
 
+  /// Set when the report was published but its photo could not be uploaded.
+  String? _photoWarning;
+  String? get photoWarning => _photoWarning;
+
   bool _isSubmitting = false;
   bool get isSubmitting => _isSubmitting;
 
@@ -121,8 +125,11 @@ class CreateReportController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A report carries a single photo, so a new pick replaces the old one.
   void addPhoto(String photoUrl) {
-    _photos.add(photoUrl);
+    _photos
+      ..clear()
+      ..add(photoUrl);
     notifyListeners();
   }
 
@@ -201,7 +208,15 @@ class CreateReportController extends ChangeNotifier {
             'Reward': '\$${rewardController.text.trim()}',
         },
       );
-      return await repository.createReport(item);
+      _photoWarning = null;
+      final created = await repository.createReport(item);
+      if (_photos.isNotEmpty &&
+          created.imageUrl == null &&
+          !showLocalOnlyFields) {
+        _photoWarning =
+            'Your report is published, but the photo could not be uploaded.';
+      }
+      return created;
     } on ApiException catch (e) {
       _submitError = e.message;
       return null;

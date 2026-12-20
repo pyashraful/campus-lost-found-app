@@ -29,8 +29,8 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
   late final TextEditingController _locationCorroborationController;
   late final TextEditingController _contactController;
 
-  String? _attachedFileName;
-  String? _attachedFileSize;
+  final _marksFocus = FocusNode();
+  final _contactFocus = FocusNode();
   bool _isSubmitting = false;
   bool _isSubmittedSuccess = false;
 
@@ -49,31 +49,30 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
     _btNameController.dispose();
     _locationCorroborationController.dispose();
     _contactController.dispose();
+    _marksFocus.dispose();
+    _contactFocus.dispose();
     super.dispose();
-  }
-
-  void _removeAttachment() {
-    setState(() {
-      _attachedFileName = null;
-      _attachedFileSize = null;
-    });
-  }
-
-  void _addSampleAttachment() {
-    setState(() {
-      _attachedFileName = 'serial_box_photo.jpg';
-      _attachedFileSize = '2.1 MB';
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Attached "serial_box_photo.jpg"'),
-        duration: Duration(seconds: 1),
-      ),
-    );
   }
 
   Future<void> _handleSubmit() async {
     if (!_formKey.currentState!.validate()) {
+      // The invalid field can be scrolled out of sight, which made the button
+      // look dead. Jump to it and say what is missing.
+      final firstMissing = _marksController.text.trim().isEmpty
+          ? _marksFocus
+          : _contactFocus;
+      firstMissing.requestFocus();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            identical(firstMissing, _marksFocus)
+                ? 'Please describe the item\'s unique marks first.'
+                : 'Please add your campus email or student ID.',
+          ),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
       return;
     }
 
@@ -81,12 +80,12 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
       _isSubmitting = true;
     });
 
-    // Attachments are not uploaded to the server yet, so they are left out
-    // of the evidence rather than claiming a file the owner cannot see.
     final proof = [
       'Identifying marks: ${_marksController.text.trim()}',
-      'Device / serial: ${_btNameController.text.trim()}',
-      'Where it was lost: ${_locationCorroborationController.text.trim()}',
+      if (_btNameController.text.trim().isNotEmpty)
+        'Brand / model / serial: ${_btNameController.text.trim()}',
+      if (_locationCorroborationController.text.trim().isNotEmpty)
+        'Where it was lost: ${_locationCorroborationController.text.trim()}',
     ].join('\n');
     final success = await widget.controller.submitClaim(
       proofDescription: proof,
@@ -398,23 +397,28 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          RichText(
-                            text: TextSpan(
-                              style: AppTypography.labelLarge.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                          Expanded(
+                            child: RichText(
+                              text: TextSpan(
+                                style: AppTypography.labelLarge.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
+                                children: const [
+                                  TextSpan(
+                                    text: 'Unique marks, scratches, or accessories ',
+                                  ),
+                                  TextSpan(
+                                    text: '*',
+                                    style: TextStyle(
+                                      color: AppColors.lostAccent,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              children: const [
-                                TextSpan(
-                                  text: 'Unique marks, scratches, or accessories ',
-                                ),
-                                TextSpan(
-                                  text: '*',
-                                  style: TextStyle(color: AppColors.lostAccent),
-                                ),
-                              ],
                             ),
                           ),
+                          const SizedBox(width: 8),
                           ValueListenableBuilder<TextEditingValue>(
                             valueListenable: _marksController,
                             builder: (context, value, _) {
@@ -435,6 +439,7 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _marksController,
+                        focusNode: _marksFocus,
                         maxLength: 300,
                         maxLines: 3,
                         validator: (value) {
@@ -504,11 +509,11 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                           ),
                           children: const [
                             TextSpan(
-                              text: 'Bluetooth device name or serial hint ',
+                              text: 'Brand, model, Bluetooth name or serial hint ',
                             ),
                             TextSpan(
-                              text: '*',
-                              style: TextStyle(color: AppColors.lostAccent),
+                              text: '(optional)',
+                              style: TextStyle(color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -516,12 +521,6 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _btNameController,
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please provide Bluetooth device name or serial hint';
-                          }
-                          return null;
-                        },
                         style: AppTypography.bodyMedium.copyWith(
                           color: AppColors.textPrimary,
                         ),
@@ -647,6 +646,7 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _contactController,
+                        focusNode: _contactFocus,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Please provide your campus email or student ID';
@@ -703,131 +703,6 @@ class _ClaimVerificationScreenState extends State<ClaimVerificationScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-
-                  // 7. Proof Attachment Section
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Proof Attachment',
-                            style: AppTypography.labelLarge.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            'Optional',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-
-                      if (_attachedFileName != null) ...[
-                        // File Attached Chip
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceCard,
-                            borderRadius: AppRadii.radiusLg,
-                            border: Border.all(color: AppColors.outline),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: AppColors.foundContainer,
-                                  borderRadius: AppRadii.radiusMd,
-                                ),
-                                child: const Icon(
-                                  Icons.description_rounded,
-                                  size: 18,
-                                  color: AppColors.foundAccent,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _attachedFileName!,
-                                      style: AppTypography.bodyMedium.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    Text(
-                                      'Uploaded • $_attachedFileSize',
-                                      style: AppTypography.labelSmall.copyWith(
-                                        color: AppColors.foundAccent,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.close_rounded, size: 18),
-                                color: AppColors.textSecondary,
-                                tooltip: 'Remove proof',
-                                onPressed: _removeAttachment,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-
-                      // Dashed Add File Button
-                      InkWell(
-                        onTap: _addSampleAttachment,
-                        borderRadius: AppRadii.radiusLg,
-                        child: Container(
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceCard,
-                            borderRadius: AppRadii.radiusLg,
-                            border: Border.all(
-                              color: AppColors.outline,
-                              style: BorderStyle.solid,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.add_rounded,
-                                size: 18,
-                                color: AppColors.primary,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Add photo or document receipt',
-                                style: AppTypography.labelMedium.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
 
                   // 8. Recovery Stepper (4-Step Timeline)
                   Container(

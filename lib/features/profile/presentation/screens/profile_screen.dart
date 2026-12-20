@@ -7,6 +7,7 @@ import '../../../../core/constants/app_radii.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../../../core/widgets/tab_page_header.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../auth/presentation/auth_controller.dart';
 import '../../../auth/presentation/screens/auth_screen.dart';
 import '../../../my_reports/presentation/controllers/my_reports_controller.dart';
@@ -49,10 +50,11 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 24),
                       const _SupportSection(),
                       const SizedBox(height: 24),
+                      const _ServerSection(),
                       const _LogOutButton(),
                       const SizedBox(height: 16),
                       Text(
-                        'Campus Reconnect · v1.0.0',
+                        'Campus Reconnect · v1.0.2',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textTertiary,
@@ -370,11 +372,80 @@ class _SupportSection extends StatelessWidget {
           onTap: () => showAboutDialog(
             context: context,
             applicationName: 'Campus Reconnect',
-            applicationVersion: '1.0.0',
+            applicationVersion: '1.0.2',
             applicationLegalese: 'Official campus lost & found network',
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Shows whether the app can reach the backend, so "is it really connected?"
+/// has a visible answer. Hidden in the offline demo (no server involved).
+class _ServerSection extends StatefulWidget {
+  const _ServerSection();
+
+  @override
+  State<_ServerSection> createState() => _ServerSectionState();
+}
+
+class _ServerSectionState extends State<_ServerSection> {
+  ApiClient? _api;
+  Future<bool>? _check;
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      _api = context.read<ApiClient>();
+    } catch (_) {
+      _api = null;
+    }
+    _recheck();
+  }
+
+  void _recheck() {
+    final api = _api;
+    if (api == null) return;
+    setState(() {
+      _check = api
+          .get('/health')
+          .then((json) => json is Map && json['status'] == 'ok')
+          .catchError((_) => false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final api = _api;
+    if (api == null) return const SizedBox.shrink();
+    final host = Uri.parse(api.baseUrl).host;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: _Section(
+        title: 'Server',
+        children: [
+          FutureBuilder<bool>(
+            future: _check,
+            builder: (context, snapshot) {
+              final done = snapshot.connectionState == ConnectionState.done;
+              final ok = done && snapshot.data == true;
+              return _Tile(
+                icon: ok ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
+                title: !done
+                    ? 'Checking connection…'
+                    : ok
+                    ? 'Connected to server'
+                    : 'Cannot reach server',
+                subtitle: host,
+                trailing: const Icon(Icons.refresh_rounded, size: 20),
+                onTap: _recheck,
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }

@@ -283,8 +283,13 @@ class MockHomeRepository implements HomeRepository {
   @override
   Future<ReportItem> createReport(ReportItem item) async {
     await Future.delayed(const Duration(milliseconds: 350));
-    _items.insert(0, item);
-    return item;
+    // A picked photo is a local file path, which the demo feed cannot show.
+    final photo = item.imageUrl;
+    final stored = photo != null && !photo.startsWith('http')
+        ? item.copyWith(clearImage: true)
+        : item;
+    _items.insert(0, stored);
+    return stored;
   }
 
   @override

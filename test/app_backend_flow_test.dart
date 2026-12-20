@@ -29,6 +29,8 @@ const _report = {
   'custody_type': null,
 };
 
+final claimBodies = <String>[];
+
 /// A tiny fake of the backend: just enough routes for the signed-in app.
 ApiClient _fakeServer(List<String> log) => ApiClient(
   baseUrl: 'http://fake',
@@ -69,6 +71,11 @@ ApiClient _fakeServer(List<String> log) => ApiClient(
         });
       case '/reports/7':
         return _ok(_report);
+      case '/reports/7/claims':
+        claimBodies.add(request.body);
+        return _ok({'id': 11, 'status': 'PENDING'}, 201);
+      case '/health':
+        return _ok({'status': 'ok', 'db': 'ok'});
     }
     return _ok({
       'error': {'code': 'NOT_FOUND', 'message': 'Not found', 'details': null},
@@ -140,5 +147,70 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Black leather wallet'), findsOneWidget);
+  });
+
+  Future<void> openClaimForm(WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({'auth_token': 'tok'});
+    claimBodies.clear();
+    await tester.pumpWidget(CampusLostFoundApp(apiClient: _fakeServer([])));
+    await _settle(tester);
+    final card = find.text('Black leather wallet');
+    await tester.ensureVisible(card);
+    await tester.pump();
+    await tester.tap(card);
+    await _settle(tester);
+    final claim = find.text('This is mine, claim it');
+    await tester.ensureVisible(claim);
+    await tester.pump();
+    await tester.tap(claim);
+    await _settle(tester);
+  }
+
+  testWidgets('claim form: submitting empty tells the user what is missing', (
+    tester,
+  ) async {
+    await openClaimForm(tester);
+    await tester.tap(find.text('Submit Ownership Claim'));
+    await _settle(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('describe the item'), findsWidgets);
+    expect(claimBodies, isEmpty);
+  });
+
+  testWidgets('claim form: filled form sends the claim to the server', (
+    tester,
+  ) async {
+    await openClaimForm(tester);
+    final fields = find.byType(TextFormField);
+    expect(fields, findsNWidgets(4));
+    await tester.enterText(fields.at(0), 'Red lanyard and a dent');
+    // Field 1 (brand/serial) is optional and left empty.
+    await tester.enterText(fields.at(3), 'a@b.edu');
+    await tester.tap(find.text('Submit Ownership Claim'));
+    await _settle(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(claimBodies, hasLength(1));
+    final evidence = jsonDecode(claimBodies.single)['evidence_text'] as String;
+    expect(evidence, contains('Red lanyard and a dent'));
+    expect(evidence, contains('Contact: a@b.edu'));
+    // Back on the details screen after a successful claim.
+    expect(find.text('Claim Verification'), findsNothing);
+  });
+
+  testWidgets('profile shows the server connection status', (tester) async {
+    SharedPreferences.setMockInitialValues({'auth_token': 'tok'});
+    await tester.pumpWidget(CampusLostFoundApp(apiClient: _fakeServer([])));
+    await _settle(tester);
+    await tester.tap(find.text('Profile'));
+    await _settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('Connected to server'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Connected to server'), findsOneWidget);
+    expect(find.text('fake'), findsOneWidget);
   });
 }

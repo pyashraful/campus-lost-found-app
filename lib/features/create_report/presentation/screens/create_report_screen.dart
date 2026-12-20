@@ -310,6 +310,15 @@ class _CreateReportViewState extends State<_CreateReportView> {
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
+                              if (controller.photoWarning != null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(controller.photoWarning!),
+                                    backgroundColor: AppColors.error,
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              }
                               Navigator.pop(context, newReport);
                             } else if (newReport == null && context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(

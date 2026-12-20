@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart' show MediaType;
 
 import 'api_config.dart';
 import 'api_exception.dart';
@@ -72,6 +73,32 @@ class ApiClient {
       body: body == null ? null : jsonEncode(body),
     ),
   );
+
+  /// Uploads one file as multipart form data (used for report photos).
+  Future<dynamic> postFile(
+    String path, {
+    required String field,
+    required String filePath,
+  }) {
+    return _send(() async {
+      final lower = filePath.toLowerCase();
+      final subtype = lower.endsWith('.png')
+          ? 'png'
+          : lower.endsWith('.webp')
+          ? 'webp'
+          : 'jpeg';
+      final request = http.MultipartRequest('POST', _uri(path))
+        ..headers.addAll(_headers)
+        ..files.add(
+          await http.MultipartFile.fromPath(
+            field,
+            filePath,
+            contentType: MediaType('image', subtype),
+          ),
+        );
+      return http.Response.fromStream(await _http.send(request));
+    });
+  }
 
   Future<dynamic> _send(Future<http.Response> Function() request) async {
     final http.Response response;

@@ -204,6 +204,23 @@ class ApiHomeRepository implements HomeRepository {
           'custody_type': item.custodyType,
       },
     ) as Map<String, dynamic>;
+
+    // A picked photo arrives as a local file path. The report already
+    // exists at this point, so a failed upload must not fail the whole call
+    // (a retry would publish a duplicate); the report just has no photo.
+    final photo = item.imageUrl;
+    if (photo != null && !photo.startsWith('http')) {
+      try {
+        final withImage = await api.postFile(
+          '/reports/${json['id']}/image',
+          field: 'image',
+          filePath: photo,
+        ) as Map<String, dynamic>;
+        return _map(withImage);
+      } on ApiException {
+        return _map(json);
+      }
+    }
     return _map(json);
   }
 

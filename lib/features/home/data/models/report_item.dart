@@ -85,6 +85,7 @@ class ReportItem {
     int? categoryId,
     int? locationId,
     String? custodyType,
+    bool clearImage = false,
   }) {
     return ReportItem(
       id: id ?? this.id,
@@ -96,7 +97,7 @@ class ReportItem {
       locationDetail: locationDetail ?? this.locationDetail,
       eventDate: eventDate ?? this.eventDate,
       status: status ?? this.status,
-      imageUrl: imageUrl ?? this.imageUrl,
+      imageUrl: clearImage ? null : (imageUrl ?? this.imageUrl),
       custodyLocation: custodyLocation ?? this.custodyLocation,
       custodyNote: custodyNote ?? this.custodyNote,
       isVerifiedOwner: isVerifiedOwner ?? this.isVerifiedOwner,
