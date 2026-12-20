@@ -19,7 +19,23 @@ import 'features/profile/data/repositories/api_profile_repository.dart';
 import 'features/profile/data/repositories/profile_repository.dart';
 import 'features/profile/presentation/controllers/profile_controller.dart';
 
-class CampusLostFoundApp extends StatelessWidget {
+/// The shared MaterialApp. [builder] wraps the *navigator*, so anything it
+/// provides is visible to every pushed screen (report form, item details...),
+/// not just the first one.
+MaterialApp _buildMaterialApp({
+  required Widget home,
+  TransitionBuilder? builder,
+}) {
+  return MaterialApp(
+    title: 'Campus Lost & Found',
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.lightTheme,
+    builder: builder,
+    home: home,
+  );
+}
+
+class CampusLostFoundApp extends StatefulWidget {
   /// Supplying a repository (tests) runs the app on in-memory data instead of
   /// the backend.
   final HomeRepository? homeRepository;
@@ -28,52 +44,61 @@ class CampusLostFoundApp extends StatelessWidget {
   /// mock repositories (used by tests and offline demos).
   final bool showAuth;
 
+  /// Lets tests talk to a fake server instead of the real backend.
+  final ApiClient? apiClient;
+
   const CampusLostFoundApp({
     super.key,
     this.homeRepository,
     this.showAuth = true,
+    this.apiClient,
   });
 
-  bool get _useMocks => !showAuth || homeRepository != null;
+  @override
+  State<CampusLostFoundApp> createState() => _CampusLostFoundAppState();
+}
+
+class _CampusLostFoundAppState extends State<CampusLostFoundApp> {
+  bool get _useMocks => !widget.showAuth || widget.homeRepository != null;
+
+  // Offline/demo repositories are created once, not on every rebuild.
+  late final HomeRepository _mockHome =
+      widget.homeRepository ?? MockHomeRepository();
+  late final ProfileRepository _mockProfile = MockProfileRepository();
+  late final ClaimsRepository _mockClaims = MockClaimsRepository(
+    homeRepository: _mockHome,
+  );
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Campus Lost & Found',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: _useMocks
-          ? _DataScope(
-              homeRepository: homeRepository ?? MockHomeRepository(),
-              profileRepository: MockProfileRepository(),
-              claimsRepositoryFor: (home) =>
-                  MockClaimsRepository(homeRepository: home),
-              child: const MainNavigationScreen(),
-            )
-          : const _BackendRoot(),
+    if (!_useMocks) return _BackendApp(apiClient: widget.apiClient);
+    return _buildMaterialApp(
+      builder: (context, child) => _DataScope(
+        homeRepository: _mockHome,
+        profileRepository: _mockProfile,
+        claimsRepository: _mockClaims,
+        child: child!,
+      ),
+      home: const MainNavigationScreen(),
     );
   }
 }
 
-/// Opens the local store, restores any saved session, then shows either the
-/// login screen or the signed-in app.
-class _BackendRoot extends StatefulWidget {
-  const _BackendRoot();
+/// Opens the local store, restores any saved session, and builds the app on
+/// top of an [AuthController].
+class _BackendApp extends StatefulWidget {
+  final ApiClient? apiClient;
+
+  const _BackendApp({this.apiClient});
 
   @override
-  State<_BackendRoot> createState() => _BackendRootState();
+  State<_BackendApp> createState() => _BackendAppState();
 }
 
-class _BackendRootState extends State<_BackendRoot> {
-  late final ApiClient _api = ApiClient();
+class _BackendAppState extends State<_BackendApp> {
+  late final ApiClient _api = widget.apiClient ?? ApiClient();
   AuthController? _auth;
   LocalStore? _store;
-
-  // Built once per signed-in user, not on every auth notification.
-  String? _scopeUserId;
-  ApiHomeRepository? _home;
-  ApiProfileRepository? _profile;
-  ApiClaimsRepository? _claims;
 
   @override
   void initState() {
@@ -107,47 +132,53 @@ class _BackendRootState extends State<_BackendRoot> {
   Widget build(BuildContext context) {
     final auth = _auth;
     final store = _store;
-    if (auth == null || store == null) return const _Splash();
+    if (auth == null || store == null) {
+      return _buildMaterialApp(home: const _Splash());
+    }
 
     return MultiProvider(
       providers: [
         Provider<ApiClient>.value(value: _api),
         ChangeNotifierProvider<AuthController>.value(value: auth),
       ],
-      child: Consumer<AuthController>(
-        builder: (context, auth, _) {
-          switch (auth.status) {
-            case AuthStatus.unknown:
-              return const _Splash();
-            case AuthStatus.signedOut:
-              return const AuthScreen();
-            case AuthStatus.signedIn:
-              final userId = auth.user!.id;
-              if (_scopeUserId != userId) {
-                _scopeUserId = userId;
-                _home = ApiHomeRepository(
-                  api: _api,
-                  store: store,
-                  userId: userId,
-                );
-                _profile = ApiProfileRepository(api: _api, store: store);
-                _claims = ApiClaimsRepository(
-                  api: _api,
-                  bookmarks: () => store.bookmarks(userId),
-                );
-              }
-              return _DataScope(
-                // A new user gets fresh repositories and controllers.
-                key: ValueKey(userId),
-                homeRepository: _home!,
-                profileRepository: _profile!,
-                claimsRepositoryFor: (_) => _claims!,
-                child: const MainNavigationScreen(),
-              );
-          }
-        },
+      child: _buildMaterialApp(
+        // Signed in: wrap the navigator so all screens share the user's data.
+        builder: (context, child) => Consumer<AuthController>(
+          builder: (context, auth, _) {
+            final user = auth.user;
+            if (auth.status != AuthStatus.signedIn || user == null) {
+              return child!;
+            }
+            return _UserScope(
+              key: ValueKey(user.id),
+              api: _api,
+              store: store,
+              userId: user.id,
+              child: child!,
+            );
+          },
+        ),
+        home: const _AuthGate(),
       ),
     );
+  }
+}
+
+/// Chooses the first screen from the session state.
+class _AuthGate extends StatelessWidget {
+  const _AuthGate();
+
+  @override
+  Widget build(BuildContext context) {
+    final status = context.select<AuthController, AuthStatus>((a) => a.status);
+    switch (status) {
+      case AuthStatus.unknown:
+        return const _Splash();
+      case AuthStatus.signedOut:
+        return const AuthScreen();
+      case AuthStatus.signedIn:
+        return const MainNavigationScreen();
+    }
   }
 }
 
@@ -159,18 +190,60 @@ class _Splash extends StatelessWidget {
       const Scaffold(body: Center(child: CircularProgressIndicator()));
 }
 
-/// Repositories and the controllers that depend on the signed-in user.
+/// Repositories for one signed-in user. Rebuilt (via its key) for a new user.
+class _UserScope extends StatefulWidget {
+  final ApiClient api;
+  final LocalStore store;
+  final String userId;
+  final Widget child;
+
+  const _UserScope({
+    super.key,
+    required this.api,
+    required this.store,
+    required this.userId,
+    required this.child,
+  });
+
+  @override
+  State<_UserScope> createState() => _UserScopeState();
+}
+
+class _UserScopeState extends State<_UserScope> {
+  late final ApiHomeRepository _home = ApiHomeRepository(
+    api: widget.api,
+    store: widget.store,
+    userId: widget.userId,
+  );
+  late final ApiProfileRepository _profile = ApiProfileRepository(
+    api: widget.api,
+    store: widget.store,
+  );
+  late final ApiClaimsRepository _claims = ApiClaimsRepository(
+    api: widget.api,
+    bookmarks: () => widget.store.bookmarks(widget.userId),
+  );
+
+  @override
+  Widget build(BuildContext context) => _DataScope(
+    homeRepository: _home,
+    profileRepository: _profile,
+    claimsRepository: _claims,
+    child: widget.child,
+  );
+}
+
+/// Repositories and the controllers that depend on them.
 class _DataScope extends StatelessWidget {
   final HomeRepository homeRepository;
   final ProfileRepository profileRepository;
-  final ClaimsRepository Function(HomeRepository) claimsRepositoryFor;
+  final ClaimsRepository claimsRepository;
   final Widget child;
 
   const _DataScope({
-    super.key,
     required this.homeRepository,
     required this.profileRepository,
-    required this.claimsRepositoryFor,
+    required this.claimsRepository,
     required this.child,
   });
 
@@ -179,23 +252,18 @@ class _DataScope extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<HomeRepository>.value(value: homeRepository),
-        ChangeNotifierProvider<HomeController>(
-          create: (context) =>
-              HomeController(repository: context.read<HomeRepository>()),
-        ),
         Provider<ProfileRepository>.value(value: profileRepository),
-        Provider<ClaimsRepository>(
-          create: (context) =>
-              claimsRepositoryFor(context.read<HomeRepository>()),
+        Provider<ClaimsRepository>.value(value: claimsRepository),
+        ChangeNotifierProvider<HomeController>(
+          create: (_) => HomeController(repository: homeRepository),
         ),
         ChangeNotifierProvider<ProfileController>(
-          create: (context) =>
-              ProfileController(repository: context.read<ProfileRepository>()),
+          create: (_) => ProfileController(repository: profileRepository),
         ),
         ChangeNotifierProvider<MyReportsController>(
-          create: (context) => MyReportsController(
-            homeRepository: context.read<HomeRepository>(),
-            claimsRepository: context.read<ClaimsRepository>(),
+          create: (_) => MyReportsController(
+            homeRepository: homeRepository,
+            claimsRepository: claimsRepository,
           ),
         ),
       ],
