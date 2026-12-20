@@ -143,6 +143,7 @@ class _NotificationTile extends StatelessWidget {
       'CLAIM_SUBMITTED' => (Icons.inbox_rounded, AppColors.primary),
       'CLAIM_APPROVED' => (Icons.check_circle_rounded, AppColors.success),
       'CLAIM_REJECTED' => (Icons.cancel_rounded, AppColors.error),
+      'ITEM_FOUND_NOTICE' => (Icons.search_rounded, AppColors.primary),
       _ => (Icons.task_alt_rounded, AppColors.foundAccent),
     };
     return Semantics(

@@ -76,4 +76,12 @@ class ReviewRepository {
   Future<void> flagReport(String reportId) async {
     await api.post('/reports/$reportId/flag');
   }
+
+  /// Tells the owner of a LOST report that you have found their item.
+  Future<void> sendFoundNotice(String reportId, String message) async {
+    await api.post(
+      '/reports/$reportId/found-notice',
+      body: {'message': message.trim()},
+    );
+  }
 }

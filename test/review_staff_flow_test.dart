@@ -32,11 +32,16 @@ Map<String, dynamic> _report(int id, String title, {String type = 'FOUND'}) => {
 class _Server {
   final String role;
   final bool approvedClaim;
+  final String feedType;
   final log = <String>[];
   final bodies = <String, String>{};
   bool notificationRead = false;
 
-  _Server({this.role = 'USER', this.approvedClaim = false});
+  _Server({
+    this.role = 'USER',
+    this.approvedClaim = false,
+    this.feedType = 'FOUND',
+  });
 
   ApiClient get client => ApiClient(
     baseUrl: 'http://fake',
@@ -88,12 +93,18 @@ class _Server {
           final mine = request.url.queryParameters['mine'] == 'true';
           return _ok({
             'items': [
-              mine ? _report(9, 'My found wallet') : _report(7, 'Feed'),
+              mine
+                  ? _report(9, 'My found wallet')
+                  : _report(7, 'Feed', type: feedType),
             ],
             'total': 1,
             'page': 1,
             'page_size': 100,
           });
+        case 'GET /reports/7':
+          return _ok(_report(7, 'Feed', type: feedType));
+        case 'POST /reports/7/found-notice':
+          return http.Response('', 204);
         case 'GET /reports/9':
           return _ok(_report(9, 'My found wallet'));
         case 'GET /reports/9/claims':
@@ -257,6 +268,30 @@ void main() {
       expect(sent, {'status': 'APPROVED', 'review_note': 'Library desk, 9-5'});
     },
   );
+
+  testWidgets('finder tells the owner of a lost item they found it', (
+    tester,
+  ) async {
+    final server = _Server(feedType: 'LOST');
+    await _start(tester, server);
+
+    await tester.tap(find.text('Feed').first);
+    await _settle(tester);
+    expect(find.text('This is mine, claim it'), findsNothing);
+    await _tapText(tester, 'I found this item');
+    await tester.enterText(find.byType(TextField).last, 'At the front desk');
+    await tester.tap(find.widgetWithText(TextButton, 'Notify owner'));
+    await _settle(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(jsonDecode(server.bodies['POST /reports/7/found-notice']!), {
+      'message': 'At the front desk',
+    });
+    expect(
+      find.text('The owner has been notified. Thank you!'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('alerts tab shows an unread badge, opens and marks read', (
     tester,

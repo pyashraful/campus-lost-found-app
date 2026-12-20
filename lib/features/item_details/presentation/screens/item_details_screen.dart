@@ -10,6 +10,7 @@ import '../../../home/data/models/report_item.dart';
 import '../../../home/data/repositories/home_repository.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../review/data/review_repository.dart';
+import '../../../review/presentation/note_dialog.dart';
 import '../../../review/presentation/claims_review_screen.dart';
 import '../controllers/item_details_controller.dart';
 import '../widgets/item_custody_card.dart';
@@ -254,19 +255,10 @@ class _ItemDetailsView extends StatelessWidget {
                         ? _ownerButton(context, item)
                         : item.type == ItemReportType.lost
                         ? ElevatedButton.icon(
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Found this item? Tap Report Item and choose "I Found an Item" '
-                                    'so the owner can claim it.',
-                                  ),
-                                ),
-                              );
-                            },
+                            onPressed: () => _sendFoundNotice(context, item),
                             icon: const Icon(Icons.search_rounded, size: 20),
                             label: Text(
-                              'Found it? Post a found report',
+                              'I found this item',
                               style: AppTypography.labelLarge.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
@@ -345,6 +337,43 @@ class _ItemDetailsView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// A finder tells the owner of a LOST report that they have the item.
+  Future<void> _sendFoundNotice(BuildContext context, ReportItem item) async {
+    final review = context.read<ReviewRepository?>();
+    final messenger = ScaffoldMessenger.of(context);
+    if (review == null) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Connect to the server to message the owner.'),
+        ),
+      );
+      return;
+    }
+    final note = await showNoteDialog(
+      context,
+      title: 'Found this item?',
+      message:
+          'The owner will get an alert with your name and message. Say where '
+          'the item is and how to reach you.',
+      hint: 'e.g. I left it at the library front desk',
+      confirmLabel: 'Notify owner',
+    );
+    if (note == null) return;
+    if (note.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Please add a short message.')),
+      );
+      return;
+    }
+    var message = 'The owner has been notified. Thank you!';
+    try {
+      await review.sendFoundNotice(item.id, note);
+    } on ApiException catch (e) {
+      message = e.message;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Owners cannot claim their own report; found-item owners review claims.
