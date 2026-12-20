@@ -15,7 +15,17 @@ import '../../../auth/presentation/screens/auth_screen.dart';
 import '../../../my_reports/presentation/controllers/my_reports_controller.dart';
 import '../../data/models/user_profile.dart';
 import '../controllers/profile_controller.dart';
+import 'info_screen.dart';
+import '../../../review/data/review_repository.dart';
+import '../../../../core/constants/app_info.dart';
 import '../widgets/edit_contact_sheet.dart';
+
+/// True when signed in to the real server (device-only settings are hidden:
+/// the server does not store them, so they would change nothing).
+bool _isLive(BuildContext context) => context.read<ReviewRepository?>() != null;
+
+void _open(BuildContext context, Widget page) =>
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
 
 class ProfileScreen extends StatelessWidget {
   /// Switches the bottom navigation to the My Reports tab.
@@ -46,10 +56,15 @@ class ProfileScreen extends StatelessWidget {
                         onOpenMyReports: onOpenMyReports,
                       ),
                       const SizedBox(height: 24),
-                      _AccountSection(profile: profile),
+                      _AccountSection(
+                        profile: profile,
+                        showPhone: !_isLive(context),
+                      ),
                       const SizedBox(height: 24),
-                      _NotificationSection(profile: profile),
-                      const SizedBox(height: 24),
+                      if (!_isLive(context)) ...[
+                        _NotificationSection(profile: profile),
+                        const SizedBox(height: 24),
+                      ],
                       const _SupportSection(),
                       const SizedBox(height: 24),
                       const _StaffSection(),
@@ -57,7 +72,7 @@ class ProfileScreen extends StatelessWidget {
                       const _LogOutButton(),
                       const SizedBox(height: 16),
                       Text(
-                        'Campus Reconnect · v1.1.2',
+                        'Campus Reconnect · v$kAppVersion',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textTertiary,
@@ -237,7 +252,9 @@ class _Stat extends StatelessWidget {
 class _AccountSection extends StatelessWidget {
   final UserProfile profile;
 
-  const _AccountSection({required this.profile});
+  final bool showPhone;
+
+  const _AccountSection({required this.profile, required this.showPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -262,19 +279,20 @@ class _AccountSection extends StatelessWidget {
           title: 'Student ID',
           subtitle: profile.studentId,
         ),
-        _Tile(
-          icon: Icons.phone_outlined,
-          title: 'Phone',
-          subtitle: hasPhone
-              ? '${profile.phone}${profile.sharePhoneWithClaimants ? ' · shared with claimants' : ' · private'}'
-              : 'Not added',
-          trailing: const Icon(
-            Icons.edit_outlined,
-            size: 20,
-            color: AppColors.textSecondary,
+        if (showPhone)
+          _Tile(
+            icon: Icons.phone_outlined,
+            title: 'Phone',
+            subtitle: hasPhone
+                ? '${profile.phone}${profile.sharePhoneWithClaimants ? ' · shared with claimants' : ' · private'}'
+                : 'Not added',
+            trailing: const Icon(
+              Icons.edit_outlined,
+              size: 20,
+              color: AppColors.textSecondary,
+            ),
+            onTap: () => _editContact(context, profile),
           ),
-          onTap: () => _editContact(context, profile),
-        ),
         _Tile(
           icon: Icons.calendar_today_outlined,
           title: 'Member since',
@@ -347,12 +365,6 @@ class _SupportSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void comingSoon(String what) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('$what is coming soon')));
-    }
-
     return _Section(
       title: 'Support',
       children: [
@@ -360,13 +372,27 @@ class _SupportSection extends StatelessWidget {
           icon: Icons.help_outline_rounded,
           title: 'Help & FAQ',
           trailing: const _Chevron(),
-          onTap: () => comingSoon('Help & FAQ'),
+          onTap: () => _open(
+            context,
+            const InfoScreen(
+              title: 'Help & FAQ',
+              intro: 'Quick answers about reporting, claiming and getting items back.',
+              sections: helpSections,
+            ),
+          ),
         ),
         _Tile(
           icon: Icons.shield_outlined,
           title: 'Privacy & data',
           trailing: const _Chevron(),
-          onTap: () => comingSoon('Privacy & data'),
+          onTap: () => _open(
+            context,
+            const InfoScreen(
+              title: 'Privacy & data',
+              intro: 'What the app keeps and who can see it.',
+              sections: privacySections,
+            ),
+          ),
         ),
         _Tile(
           icon: Icons.info_outline_rounded,
@@ -375,7 +401,7 @@ class _SupportSection extends StatelessWidget {
           onTap: () => showAboutDialog(
             context: context,
             applicationName: 'Campus Reconnect',
-            applicationVersion: '1.1.0',
+            applicationVersion: kAppVersion,
             applicationLegalese: 'Official campus lost & found network',
           ),
         ),

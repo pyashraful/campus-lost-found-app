@@ -322,6 +322,24 @@ void main() {
     expect(find.text('Library desk, weekdays 9-5'), findsOneWidget);
   });
 
+  testWidgets('profile: help and privacy open; device-only settings hidden', (
+    tester,
+  ) async {
+    await _start(tester, _Server());
+    await _tapText(tester, 'Profile');
+    expect(find.text('Match alerts'), findsNothing);
+    expect(find.text('Phone'), findsNothing);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+    await _settle(tester);
+    await _tapText(tester, 'Help & FAQ');
+    expect(find.text('How do I claim an item?'), findsOneWidget);
+    await tester.pageBack();
+    await _settle(tester);
+    await _tapText(tester, 'Privacy & data');
+    expect(find.text('Claim answers are private'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('regular users do not see the staff console', (tester) async {
     await _start(tester, _Server());
     await _tapText(tester, 'Profile');

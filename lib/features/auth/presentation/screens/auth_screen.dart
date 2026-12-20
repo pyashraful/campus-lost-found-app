@@ -78,7 +78,9 @@ class _AuthScreenState extends State<AuthScreen> {
   void _forgotPassword() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Password reset link will be sent to your campus email.'),
+        content: Text(
+          'Password reset is not available yet. Please contact the app administrator.',
+        ),
       ),
     );
   }
